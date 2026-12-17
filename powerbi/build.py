@@ -20,7 +20,8 @@ def mvalue(k,v):
     if types.get(k)=='dateTime':return '#datetime('+','.join(str(int(x)) for x in v.split('-'))+',0,0,0)'
     return v if k in types else json.dumps(v)
 def arr(items):return '{'+','.join(items)+'}'
-source='#table('+arr(map(json.dumps,rows[0]))+','+arr(arr(mvalue(k,v) for k,v in row.items()) for row in rows)+')'
+mtypes={'int64':'Int64.Type','double':'number','dateTime':'nullable datetime'}
+source='#table(type table ['+','.join(k+' = '+mtypes.get(types.get(k),'nullable text') for k in rows[0])+']'+','+arr(arr(mvalue(k,v) for k,v in row.items()) for row in rows)+')'
 cols=[dict(name=k,dataType=types.get(k,'string'),sourceColumn=k) for k in rows[0]]
 measures=[]
 for line in (root/'README.md').read_text(encoding='utf-8-sig').split('```dax')[1].split('```')[0].strip().splitlines():
@@ -48,4 +49,5 @@ for i,m in enumerate(measures):visual(i,'card',15+250*i,16,242,136,Values=[m['na
 visual(5,'clusteredBarChart',15,165,640,300,Category=['Stage'],Y=['Demandes totales'])
 visual(6,'clusteredColumnChart',670,165,590,300,Category=['ManagerId'],Y=['Engagements','En attente'])
 visual(7,'tableEx',15,480,1245,220,Values=['RequestId','Stage','ItemNo','VendorNo','DueOn','OrderNo'])
+
 
