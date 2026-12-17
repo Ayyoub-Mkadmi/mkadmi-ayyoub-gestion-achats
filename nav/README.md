@@ -12,3 +12,11 @@
 ## Maintenance
 
 Modifier rules.txt et generate.py puis exécuter python nav/generate.py avant compilation. Les objets texte sont des sources à importer, pas un export certifié. La création de commande utilise les validations standard de Purchase Header et Purchase Line sans COMMIT explicite. Le contrôle de réception agrège les lignes enregistrées liées à la ligne 10000. Le périmètre suppose une seule unité d’achat inchangée, une ligne et une devise locale. Un changement ultérieur de la commande standard nécessite un contrôle manuel avant réception.
+
+## Variante installée sur le poste de TP
+
+La variante AL a été compilée avec le compilateur 0.12.15355 du DVD 11.0.19394.0. Pour une nouvelle installation exécuter Build.ps1 puis, en administrateur, Deploy.ps1 -InstallAL -EnableOData. Ce dernier active OData et SOAP, redémarre le service et installe les extensions SmartProcure et SP Services. La série est créée automatiquement dans CRONUS si elle manque. SP Services enregistre la page via Tenant Web Service. Sur une base déjà installée ne pas relancer l’installation. Tester avec tests/NavSmoke.ps1.
+
+Exécuter ensuite .\nav\Roles.ps1 -Extension pour installer les cinq ensembles d’autorisations de SP Access. Uniquement sur une base CRONUS de TP à un seul utilisateur sans acteur, ajouter -SingleUserDemo pour créer deux profils fictifs et associer l’utilisateur NAV existant au rôle employé. Cette option ne crée aucun compte Windows. Les trois profils ne constituent pas trois connexions. Le paramètre -Extension est réservé aux objets AL. Pour le C/AL, Roles.ps1 sans option prépare les ensembles de base.
+
+**Avant toute attribution**, appliquer les filtres individuels de permissions.csv et vérifier les droits cumulés. Les ensembles fournis ne contiennent pas les filtres personnalisés. Utiliser des copies filtrées des ensembles selon le compte et des droits standard minimaux. Ne pas confondre un profil dans SP Actor avec une identité authentifiée. Pour une recette multi-utilisateur, créer des utilisateurs NAV liés aux identités de test du laboratoire, puis les entrées correspondantes dans SP Actors. Pour toute nouvelle demande, mettre à jour le responsable de l’employé avant sa création. La référence du responsable de DA000002 est figée sur le profil de démonstration.
