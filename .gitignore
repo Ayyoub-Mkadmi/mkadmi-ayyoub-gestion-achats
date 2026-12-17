@@ -1,0 +1,8 @@
+.env
+.env.*
+Dynamics.*
+.tools/
+*.app
+*.log
+*.vsix
+__pycache__/
