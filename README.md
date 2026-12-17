@@ -72,7 +72,7 @@ Ces noms illustrent les rôles. Le poste local utilise son unique utilisateur NA
 
 ## Vérification et preuves
 
-Avec Python 3.10+, installer bridge/requirements.txt et PyYAML puis lancer `python -m unittest discover -s tests -p "*.py"`. Les 17 tests Python incluent 144 combinaisons rôle, état initial et cible. Les [cas de recette](docs/guide.md) précisent les vérifications fonctionnelles restantes.
+Avec Python 3.10+, installer bridge/requirements.txt et PyYAML puis lancer `python -m unittest discover -s tests -p "*.py"`. Les 19 tests Python incluent 144 combinaisons rôle, état initial et cible. Les [cas de recette](docs/guide.md) précisent les vérifications fonctionnelles restantes.
 
 **Page 50100 ouverte avant la première saisie**
 

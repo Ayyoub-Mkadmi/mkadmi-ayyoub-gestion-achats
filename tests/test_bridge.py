@@ -54,6 +54,28 @@ class BridgeTests(unittest.TestCase):
         self.nav.assert_not_called()
         self.assertEqual(self.c.get('/',auth=('Employee','fiction')).json,{'Connected':True})
         self.nav.assert_called_once_with(params={'$top':1,'$select':'RequestId'})
+    def test_auth_stages(self):
+        self.assertEqual(self.c.get('/requests').json['stage'],'missing_basic')
+        invalid=self.c.get('/requests',auth=('Employee',''))
+        self.assertEqual(invalid.json['stage'],'invalid_basic')
+        self.nav.assert_not_called()
+        self.nav.side_effect=lambda **kw:api.abort(401)
+        rejected=self.c.get('/requests',auth=('Employee','fiction'))
+        self.assertEqual(rejected.status_code,401)
+        self.assertEqual(rejected.json['stage'],'nav_authentication')
+        self.assertNotIn('fiction',rejected.get_data(as_text=True))
+    def test_demo_is_scoped(self):
+        demo=('EMPLOYEE',api.hashlib.sha256(b'fiction').hexdigest(),api.time.monotonic()+60)
+        with patch.dict(api.app.config,DEMO=demo):
+            self.assertEqual(self.c.get('/requests',auth=('SP-DEMO','wrong')).status_code,401)
+            self.nav.assert_not_called()
+            self.assertEqual(self.call('SP-DEMO',Stage='Approved'),403)
+            self.r['OwnerId']='OTHER'
+            self.assertEqual(self.call('SP-DEMO',verb='DELETE'),403)
+            api.app.config['DEMO']=('MANAGER',demo[1],demo[2])
+            self.assertEqual(self.call('SP-DEMO'),403)
+            api.app.config['DEMO']=('EMPLOYEE',demo[1],0)
+            self.assertEqual(self.call('SP-DEMO'),401)
     def test_anonymous(self):
         self.assertEqual(self.c.get('/requests').status_code,401)
 if __name__=='__main__': unittest.main()
