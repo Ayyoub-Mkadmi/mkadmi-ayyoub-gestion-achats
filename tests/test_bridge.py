@@ -54,6 +54,16 @@ class BridgeTests(unittest.TestCase):
         self.nav.assert_not_called()
         self.assertEqual(self.c.get('/',auth=('Employee','fiction')).json,{'Connected':True})
         self.nav.assert_called_once_with(params={'$top':1,'$select':'RequestId'})
+    def test_auth_stages(self):
+        self.assertEqual(self.c.get('/requests').json['stage'],'missing_basic')
+        invalid=self.c.get('/requests',auth=('Employee',''))
+        self.assertEqual(invalid.json['stage'],'invalid_basic')
+        self.nav.assert_not_called()
+        self.nav.side_effect=lambda **kw:api.abort(401)
+        rejected=self.c.get('/requests',auth=('Employee','fiction'))
+        self.assertEqual(rejected.status_code,401)
+        self.assertEqual(rejected.json['stage'],'nav_authentication')
+        self.assertNotIn('fiction',rejected.get_data(as_text=True))
     def test_anonymous(self):
         self.assertEqual(self.c.get('/requests').status_code,401)
 if __name__=='__main__': unittest.main()

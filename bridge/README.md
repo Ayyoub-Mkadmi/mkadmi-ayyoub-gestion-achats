@@ -33,3 +33,13 @@ Sur un autre poste, installer le module Microsoft.PowerApps.PowerShell et enregi
 ```
 
 Omettre -Apply pour contrôler la configuration sans la modifier. Le script vérifie que la passerelle est visible, mais le choix de la passerelle auprès du service cloud s’effectue lors de la création de la connexion individuelle. Après une modification du connecteur par PAC, vérifier à nouveau la capacité gateway avant de tester.
+
+## Diagnostic des erreurs 401
+
+Le service journalise en sortie standard la date UTC, le nom de l’opération, le code HTTP et l’étape. Il n’enregistre ni l’en-tête Authorization ni les paramètres de connexion. Dans la réponse JSON, lire stage.
+
+- missing_basic indique un appel sans en-tête Authorization. Une première requête de ce type peut précéder la négociation normale.
+- invalid_basic indique un schéma différent ou des champs vides.
+- nav_authentication indique que la requête a atteint NAV et que le serveur a renvoyé 401. Cela ne distingue pas un problème de mot de passe d’une incompatibilité de négociation NTLM.
+
+Le statut Connected valide la présence de la connexion Power Apps. Le contrôle de bout en bout exige un appel Browse réussi. Ne jamais transmettre les en-têtes complets ni le contenu de la connexion.

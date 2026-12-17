@@ -1,6 +1,7 @@
 ﻿"""Internal gateway. Credentials are passed only to the fixed NAV endpoint."""
 import json, os, re
 from urllib.parse import urlsplit
+from datetime import datetime, timezone
 import requests
 from flask import Flask, request, abort, g
 from requests_ntlm import HttpNtlmAuth
@@ -17,6 +18,8 @@ PATHS = {('Employee','Draft'):{'Draft','PendingApproval'},
 def identify():
     a=request.authorization
     if not a or a.type!='basic' or not a.username or not a.password:
+        g.auth_issue = ('missing_basic' if not request.headers.get('Authorization')
+                        else 'invalid_basic')
         abort(401)
     g.login=a.username.upper()
     g.people=app.config['PEOPLE']
@@ -28,7 +31,19 @@ def identify():
 @app.errorhandler(HTTPException)
 def failed(e):
     headers={'WWW-Authenticate':'Basic realm="SmartProcure"'} if e.code==401 else {}
-    return {'error':e.name},e.code,headers
+    body={'error':e.name}
+    if e.code==401:
+        body['stage']=g.get('auth_issue','nav_authentication')
+    return body,e.code,headers
+
+@app.after_request
+def log_result(response):
+    # No headers, request content, identities, credentials or identifiers.
+    if app.config.get('LOG_RESULTS'):
+        stage=g.get('auth_issue','nav_authentication' if response.status_code==401 else '-')
+        print(datetime.now(timezone.utc).isoformat(),request.endpoint,
+              response.status_code,stage,flush=True)
+    return response
 
 def nav(method='GET',suffix='',**kwargs):
     try:
@@ -106,5 +121,5 @@ if __name__=='__main__':
     if url.scheme!='https' and url.hostname not in ('localhost','127.0.0.1'):
         raise SystemExit('HTTPS required for remote NAV')
     with open(os.environ['SP_ACTORS'],encoding='utf-8-sig') as f:
-        app.config.update(PEOPLE=json.load(f),NAV=endpoint)
+        app.config.update(PEOPLE=json.load(f),NAV=endpoint,LOG_RESULTS=True)
     serve(app,host='127.0.0.1',port=5081)
