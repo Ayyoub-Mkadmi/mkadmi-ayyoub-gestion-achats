@@ -6,3 +6,4 @@ Dynamics.*
 *.log
 *.vsix
 __pycache__/
+actors.json

@@ -1,0 +1,18 @@
+﻿{
+  "LAB\\EMMA": [
+    "Employee",
+    "emma@example.invalid"
+  ],
+  "LAB\\MARC": [
+    "Manager",
+    "marc@example.invalid"
+  ],
+  "LAB\\INES": [
+    "Buyer",
+    "ines@example.invalid"
+  ],
+  "LAB\\SUIVI": [
+    "Reader",
+    "suivi@example.invalid"
+  ]
+}

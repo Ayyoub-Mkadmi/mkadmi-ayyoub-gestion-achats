@@ -1,0 +1,251 @@
+﻿{
+  "swagger": "2.0",
+  "info": {
+    "title": "SmartProcure",
+    "version": "1.0"
+  },
+  "host": "smartprocure.lab.invalid",
+  "basePath": "/",
+  "schemes": [
+    "https"
+  ],
+  "consumes": [
+    "application/json"
+  ],
+  "produces": [
+    "application/json"
+  ],
+  "securityDefinitions": {
+    "basicAuth": {
+      "type": "basic"
+    }
+  },
+  "security": [
+    {
+      "basicAuth": []
+    }
+  ],
+  "definitions": {
+    "Request": {
+      "type": "object",
+      "properties": {
+        "RequestId": {
+          "type": "string"
+        },
+        "OwnerId": {
+          "type": "string"
+        },
+        "ManagerId": {
+          "type": "string"
+        },
+        "VendorNo": {
+          "type": "string"
+        },
+        "ItemNo": {
+          "type": "string"
+        },
+        "Qty": {
+          "type": "number"
+        },
+        "UnitCost": {
+          "type": "number"
+        },
+        "Amount": {
+          "type": "number"
+        },
+        "Purpose": {
+          "type": "string"
+        },
+        "Stage": {
+          "type": "string"
+        },
+        "Reason": {
+          "type": "string"
+        },
+        "CreatedOn": {
+          "type": "string"
+        },
+        "DueOn": {
+          "type": "string"
+        },
+        "OrderNo": {
+          "type": "string"
+        },
+        "Version": {
+          "type": "string"
+        },
+        "OwnerEmail": {
+          "type": "string"
+        },
+        "ManagerEmail": {
+          "type": "string"
+        }
+      }
+    }
+  },
+  "paths": {
+    "/requests": {
+      "get": {
+        "operationId": "Browse",
+        "summary": "Browse",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "schema": {
+              "type": "object",
+              "properties": {
+                "Login": {
+                  "type": "string"
+                },
+                "Role": {
+                  "type": "string"
+                },
+                "Rows": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/definitions/Request"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "operationId": "CreateDraft",
+        "summary": "CreateDraft",
+        "parameters": [
+          {
+            "in": "body",
+            "name": "body",
+            "required": true,
+            "schema": {
+              "type": "object",
+              "properties": {
+                "VendorNo": {
+                  "type": "string"
+                },
+                "ItemNo": {
+                  "type": "string"
+                },
+                "Qty": {
+                  "type": "number"
+                },
+                "UnitCost": {
+                  "type": "number"
+                },
+                "Purpose": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Success",
+            "schema": {
+              "$ref": "#/definitions/Request"
+            }
+          }
+        }
+      }
+    },
+    "/requests/{RequestId}": {
+      "patch": {
+        "operationId": "Change",
+        "summary": "Change",
+        "parameters": [
+          {
+            "name": "RequestId",
+            "in": "path",
+            "type": "string",
+            "required": true
+          },
+          {
+            "name": "If-Match",
+            "in": "header",
+            "type": "string",
+            "required": true
+          },
+          {
+            "in": "body",
+            "name": "body",
+            "required": true,
+            "schema": {
+              "type": "object",
+              "properties": {
+                "VendorNo": {
+                  "type": "string"
+                },
+                "ItemNo": {
+                  "type": "string"
+                },
+                "Qty": {
+                  "type": "number"
+                },
+                "UnitCost": {
+                  "type": "number"
+                },
+                "Purpose": {
+                  "type": "string"
+                },
+                "Stage": {
+                  "type": "string"
+                },
+                "Reason": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "schema": {
+              "type": "object",
+              "properties": {
+                "Ok": {
+                  "type": "boolean"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "operationId": "RemoveDraft",
+        "summary": "RemoveDraft",
+        "parameters": [
+          {
+            "name": "RequestId",
+            "in": "path",
+            "type": "string",
+            "required": true
+          },
+          {
+            "name": "If-Match",
+            "in": "header",
+            "type": "string",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "schema": {
+              "type": "object",
+              "properties": {
+                "Ok": {
+                  "type": "boolean"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}
