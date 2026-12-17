@@ -1,0 +1,7 @@
+﻿Role,TableData50100,TableData50101,Page50100,Page50101,Codeunit50100,Report50100,SecurityFilter50100
+SP EMP,RIMD,R,X,,X,,OwnerId=<login>
+SP MAN,RM,R,X,,X,X,ManagerId=<login>
+SP BUY,RM,R,X,,X,X,
+SP ADMIN,,RIMD,,X,,,
+SP READ,R,,X,,,,
+

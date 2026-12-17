@@ -1,0 +1,12 @@
+﻿{
+  "id": "354d2208-0748-4d33-bc5c-09eabfcb704e",
+  "name": "SmartProcure",
+  "publisher": "SmartProcure",
+  "version": "1.0.0.0",
+  "platform": "11.0.0.0",
+  "application": "11.0.0.0",
+  "idRange": {
+    "from": 50100,
+    "to": 50109
+  }
+}
