@@ -27,7 +27,8 @@ def identify():
 
 @app.errorhandler(HTTPException)
 def failed(e):
-    return {'error':e.name},e.code
+    headers={'WWW-Authenticate':'Basic realm="SmartProcure"'} if e.code==401 else {}
+    return {'error':e.name},e.code,headers
 
 def nav(method='GET',suffix='',**kwargs):
     try:
@@ -56,6 +57,12 @@ def clean(row):
     for field in ('Owner','Manager'):
         out[field+'Email']=g.people.get(row[field+'Id'].upper(),['',''])[1]
     return out
+
+@app.get('/')
+def probe():
+    # Some gateway clients probe the base URI before invoking an operation.
+    nav(params={'$top':1,'$select':'RequestId'})
+    return {'Connected':True}
 
 @app.get('/requests')
 def browse():

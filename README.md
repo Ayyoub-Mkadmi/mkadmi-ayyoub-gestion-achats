@@ -13,12 +13,12 @@ Une demande conserve sa référence depuis le brouillon jusqu’au rapprochement
 |---|---|---|
 | NAV 2018 | Extension AL 11 installée dans CRONUS UK Ltd., série SP-REQ, cinq ensembles de permissions, page et état ouverts | Compiler le texte C/AL au laboratoire. L’installation actuelle refuse File Import Text et File Export Text avec le code 18023703. |
 | Services | SPRequests publié, OData V4 et WSDL SOAP HTTP 200. Création, lecture, modification, suppression et soumission exécutées par OData | Vérifier trois identités réelles de test. |
-| Connecteur | Connecteur créé dans le tenant. API exercée sur NAV avec authentification Windows intégrée | Installer la passerelle, configurer le certificat et les connexions du tenant. |
+| Connecteur | Passerelle en ligne, visible depuis le tenant. Connecteur configuré en mode gateway vers localhost:5081 | Lier les connexions individuelles et vérifier Browse depuis le cloud. |
 | Power Apps | Sept écrans et 53 contrôles. [Paquet Canvas](powerapps/SmartProcure.msapp) importé puis réexporté à l’identique | Ajouter la connexion NAV dans Studio, contrôler les formules et tester sur mobile. |
 | Power Automate | [Solution](powerautomate/SmartProcureFlows.zip) importée avec les identifiants du tenant. Trois flux présents et arrêtés | Lier les connexions, tester et exporter la solution. |
 | Power BI | Projet PBIP actualisé dans Desktop sur six lignes fictives. Cinq valeurs vérifiées. | L’actualisation connectée à NAV est facultative. |
 
-Le module Microsoft.PowerApps.PowerShell confirme un environnement par défaut et les autorisations de création d’applications, de flux, de connecteurs personnalisés et de passerelles. La restriction concerne la création d’un nouvel environnement Developer. Il reste à vérifier la licence effective du connecteur NAV et la connexion à la passerelle. Le circuit complet et la vidéo restent à réaliser après la recette multi-utilisateur.
+Le module Microsoft.PowerApps.PowerShell confirme un environnement par défaut et les autorisations de création d’applications, de flux, de connecteurs personnalisés et de passerelles. La restriction concerne la création d’un nouvel environnement Developer. La passerelle est enregistrée. Le test authentifié depuis le cloud reste à effectuer. Le circuit complet et la vidéo restent à réaliser après la recette multi-utilisateur.
 
 ## Architecture cible
 
@@ -29,7 +29,7 @@ flowchart LR
  F --> J[Journal SharePoint]
  F --> M[Approvals et Outlook]
  C --> G[Passerelle locale]
- G --> B[API privée HTTPS]
+ G --> B[API locale 127.0.0.1]
  B -->|OData V4| P[Page NAV 50100]
  P --> T[SP Request]
  T --> R[SP Rules]
@@ -56,7 +56,7 @@ Ajouter -WriteDraft pour créer, modifier puis supprimer un brouillon de contrô
 ## Installation sur un autre poste
 
 1. [NAV](nav/README.md) — choisir C/AL ou extension NAV 2018, configurer la série, publier la page et affecter les autorisations.
-2. [API et passerelle](bridge/README.md) — associer les identités de test, configurer le proxy HTTPS et importer le Swagger.
+2. [API et passerelle](bridge/README.md) — associer les identités de test, vérifier la liaison locale et connecter les profils.
 3. [Power Apps](powerapps/README.md) — ouvrir le paquet, ajouter le connecteur, vérifier les expressions et publier après recette.
 4. [Power Automate](powerautomate/README.md) — lier les trois flux au connecteur, à Approvals, SharePoint et Outlook.
 5. [Power BI](powerbi/README.md) — vérifier les mesures sur le CSV avant toute connexion à NAV.
@@ -72,7 +72,7 @@ Ces noms illustrent les rôles. Le poste local utilise son unique utilisateur NA
 
 ## Vérification et preuves
 
-Avec Python 3.10+, installer bridge/requirements.txt et PyYAML puis lancer `python -m unittest discover -s tests -p "*.py"`. Les 16 tests Python incluent 144 combinaisons rôle, état initial et cible. Les [cas de recette](docs/guide.md) précisent les vérifications fonctionnelles restantes.
+Avec Python 3.10+, installer bridge/requirements.txt et PyYAML puis lancer `python -m unittest discover -s tests -p "*.py"`. Les 17 tests Python incluent 144 combinaisons rôle, état initial et cible. Les [cas de recette](docs/guide.md) précisent les vérifications fonctionnelles restantes.
 
 **Page 50100 ouverte avant la première saisie**
 

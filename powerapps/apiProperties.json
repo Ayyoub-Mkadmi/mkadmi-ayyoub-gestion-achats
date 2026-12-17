@@ -1,12 +1,17 @@
-﻿{
+{
   "properties": {
     "connectionParameters": {
       "username": {
-        "type": "string",
+        "type": "securestring",
         "uiDefinition": {
           "displayName": "Identifiant Windows du laboratoire",
           "constraints": {
-            "required": "true"
+            "required": "true",
+            "clearText": true,
+            "tabIndex": 2,
+            "capability": [
+              "gateway"
+            ]
           }
         }
       },
@@ -16,7 +21,11 @@
           "displayName": "Mot de passe de test",
           "constraints": {
             "required": "true",
-            "clearText": false
+            "clearText": false,
+            "tabIndex": 3,
+            "capability": [
+              "gateway"
+            ]
           }
         }
       },
@@ -24,12 +33,40 @@
         "type": "gatewaySetting",
         "gatewaySettings": {
           "dataSourceType": "CustomConnector",
-          "gatewayType": "OnPremises"
+          "connectionDetails": []
         },
         "uiDefinition": {
           "displayName": "Passerelle locale",
           "constraints": {
-            "required": "true"
+            "required": "true",
+            "tabIndex": 4,
+            "capability": [
+              "gateway"
+            ]
+          }
+        }
+      },
+      "authType": {
+        "type": "string",
+        "allowedValues": [
+          {
+            "value": "basic"
+          }
+        ],
+        "uiDefinition": {
+          "displayName": "Authentication Type",
+          "constraints": {
+            "required": "true",
+            "allowedValues": [
+              {
+                "text": "Basic",
+                "value": "basic"
+              }
+            ],
+            "tabIndex": 1,
+            "capability": [
+              "gateway"
+            ]
           }
         }
       }
