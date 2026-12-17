@@ -1,0 +1,93 @@
+﻿- ListeTitle:
+    Control: Label@2.5.1
+    Properties:
+      X: |-
+        =Max(12, (Parent.Width - 680) / 2)
+      Y: |-
+        =10
+      Width: |-
+        =Min(680, Parent.Width - 24)
+      Height: |-
+        =54
+      Text: |-
+        ="SMARTPROCURE   /   Liste"
+      Size: |-
+        =17
+      Color: |-
+        =Color.White
+      Fill: |-
+        =ColorValue("#102F48")
+- ListeChoix:
+    Control: Classic/DropDown@2.3.1
+    Properties:
+      X: |-
+        =Max(12, (Parent.Width - 680) / 2)
+      Y: |-
+        =70
+      Width: |-
+        =Min(680, Parent.Width - 24)
+      Height: |-
+        =48
+      Items: |-
+        =Sort(colDA, RequestId, SortOrder.Descending)
+      Items.Value: |-
+        ="RequestId"
+      AccessibleLabel: |-
+        ="Demande"
+- ListeItem:
+    Control: Label@2.5.1
+    Properties:
+      X: |-
+        =Max(12, (Parent.Width - 680) / 2)
+      Y: |-
+        =124
+      Width: |-
+        =Min(680, Parent.Width - 24)
+      Height: |-
+        =52
+      Text: |-
+        =ListeChoix.Selected.Purpose & "  •  " & ListeChoix.Selected.Stage
+      Size: |-
+        =14
+      Color: |-
+        =ColorValue("#102F48")
+      Fill: |-
+        =ColorValue("#EAF4F2")
+- ListeOpen:
+    Control: Classic/Button@2.2.0
+    Properties:
+      X: |-
+        =Max(12, (Parent.Width - 680) / 2)
+      Y: |-
+        =182
+      Width: |-
+        =Min(680, Parent.Width - 24)
+      Height: |-
+        =42
+      Text: |-
+        ="Ouvrir"
+      OnSelect: |-
+        =Set(gDA, ListeChoix.Selected); Navigate(Detail)
+      Visible: |-
+        =!IsBlank(ListeChoix.Selected.RequestId)
+      Fill: |-
+        =ColorValue("#086F69")
+- ListeHome:
+    Control: Classic/Button@2.2.0
+    Properties:
+      X: |-
+        =Max(12, (Parent.Width - 680) / 2)
+      Y: |-
+        =230
+      Width: |-
+        =Min(680, Parent.Width - 24)
+      Height: |-
+        =42
+      Text: |-
+        ="Accueil"
+      OnSelect: |-
+        =Navigate(Accueil)
+      Visible: |-
+        =true
+      Fill: |-
+        =ColorValue("#086F69")

@@ -1,0 +1,114 @@
+﻿- AchatsTitle:
+    Control: Label@2.5.1
+    Properties:
+      X: |-
+        =Max(12, (Parent.Width - 680) / 2)
+      Y: |-
+        =10
+      Width: |-
+        =Min(680, Parent.Width - 24)
+      Height: |-
+        =54
+      Text: |-
+        ="SMARTPROCURE   /   Achats"
+      Size: |-
+        =17
+      Color: |-
+        =Color.White
+      Fill: |-
+        =ColorValue("#102F48")
+- AchatsInfo:
+    Control: Label@2.5.1
+    Properties:
+      X: |-
+        =Max(12, (Parent.Width - 680) / 2)
+      Y: |-
+        =70
+      Width: |-
+        =Min(680, Parent.Width - 24)
+      Height: |-
+        =52
+      Text: |-
+        =gDA.RequestId & "   •   " & gDA.OrderNo
+      Size: |-
+        =14
+      Color: |-
+        =ColorValue("#102F48")
+      Fill: |-
+        =ColorValue("#EAF4F2")
+- AchatsOrder:
+    Control: Classic/Button@2.2.0
+    Properties:
+      X: |-
+        =Max(12, (Parent.Width - 680) / 2)
+      Y: |-
+        =128
+      Width: |-
+        =Min(680, Parent.Width - 24)
+      Height: |-
+        =42
+      Text: |-
+        ="Créer la commande NAV"
+      OnSelect: |-
+        =IfError(SmartProcure.Change(gDA.RequestId, gDA.Version, {Stage: "Ordered"}); Set(gSession, SmartProcure.Browse()); ClearCollect(colDA, gSession.Rows); Navigate(Liste); true, Notify("Échec de synchronisation. Actualisez avant de réessayer.", NotificationType.Error); false)
+      Visible: |-
+        =gDA.Stage = "Approved"
+      Fill: |-
+        =ColorValue("#086F69")
+- AchatsGuide:
+    Control: Label@2.5.1
+    Properties:
+      X: |-
+        =Max(12, (Parent.Width - 680) / 2)
+      Y: |-
+        =176
+      Width: |-
+        =Min(680, Parent.Width - 24)
+      Height: |-
+        =52
+      Text: |-
+        ="Dans NAV, comptabilisez la réception avant de clôturer."
+      Size: |-
+        =14
+      Color: |-
+        =ColorValue("#102F48")
+      Fill: |-
+        =ColorValue("#EAF4F2")
+- AchatsClose:
+    Control: Classic/Button@2.2.0
+    Properties:
+      X: |-
+        =Max(12, (Parent.Width - 680) / 2)
+      Y: |-
+        =234
+      Width: |-
+        =Min(680, Parent.Width - 24)
+      Height: |-
+        =42
+      Text: |-
+        ="Contrôler et clôturer"
+      OnSelect: |-
+        =IfError(SmartProcure.Change(gDA.RequestId, gDA.Version, {Stage: "Completed"}); Set(gSession, SmartProcure.Browse()); ClearCollect(colDA, gSession.Rows); Navigate(Liste); true, Notify("Échec de synchronisation. Actualisez avant de réessayer.", NotificationType.Error); false)
+      Visible: |-
+        =gDA.Stage = "Ordered"
+      Fill: |-
+        =ColorValue("#086F69")
+- AchatsHome:
+    Control: Classic/Button@2.2.0
+    Properties:
+      X: |-
+        =Max(12, (Parent.Width - 680) / 2)
+      Y: |-
+        =282
+      Width: |-
+        =Min(680, Parent.Width - 24)
+      Height: |-
+        =42
+      Text: |-
+        ="Accueil"
+      OnSelect: |-
+        =Navigate(Accueil)
+      Visible: |-
+        =true
+      Fill: |-
+        =ColorValue("#086F69")

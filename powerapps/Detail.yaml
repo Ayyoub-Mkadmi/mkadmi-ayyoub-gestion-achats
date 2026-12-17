@@ -1,0 +1,190 @@
+﻿- DetailTitle:
+    Control: Label@2.5.1
+    Properties:
+      X: |-
+        =Max(12, (Parent.Width - 680) / 2)
+      Y: |-
+        =10
+      Width: |-
+        =Min(680, Parent.Width - 24)
+      Height: |-
+        =54
+      Text: |-
+        ="SMARTPROCURE   /   Detail"
+      Size: |-
+        =17
+      Color: |-
+        =Color.White
+      Fill: |-
+        =ColorValue("#102F48")
+- DetailId:
+    Control: Label@2.5.1
+    Properties:
+      X: |-
+        =Max(12, (Parent.Width - 680) / 2)
+      Y: |-
+        =70
+      Width: |-
+        =Min(680, Parent.Width - 24)
+      Height: |-
+        =52
+      Text: |-
+        =gDA.RequestId & "   •   " & gDA.Stage & "   " & gDA.OrderNo
+      Size: |-
+        =14
+      Color: |-
+        =ColorValue("#102F48")
+      Fill: |-
+        =ColorValue("#EAF4F2")
+- DetailInfo:
+    Control: Label@2.5.1
+    Properties:
+      X: |-
+        =Max(12, (Parent.Width - 680) / 2)
+      Y: |-
+        =128
+      Width: |-
+        =Min(680, Parent.Width - 24)
+      Height: |-
+        =52
+      Text: |-
+        =gDA.VendorNo & "  /  " & gDA.ItemNo & "   × " & gDA.Qty & "   = " & gDA.Amount & " LCY"
+      Size: |-
+        =14
+      Color: |-
+        =ColorValue("#102F48")
+      Fill: |-
+        =ColorValue("#EAF4F2")
+- DetailPurpose:
+    Control: Label@2.5.1
+    Properties:
+      X: |-
+        =Max(12, (Parent.Width - 680) / 2)
+      Y: |-
+        =186
+      Width: |-
+        =Min(680, Parent.Width - 24)
+      Height: |-
+        =52
+      Text: |-
+        =gDA.Purpose & " " & gDA.Reason
+      Size: |-
+        =14
+      Color: |-
+        =ColorValue("#102F48")
+      Fill: |-
+        =ColorValue("#EAF4F2")
+- DetailEdit:
+    Control: Classic/Button@2.2.0
+    Properties:
+      X: |-
+        =Max(12, (Parent.Width - 680) / 2)
+      Y: |-
+        =244
+      Width: |-
+        =Min(680, Parent.Width - 24)
+      Height: |-
+        =42
+      Text: |-
+        ="Modifier"
+      OnSelect: |-
+        =Navigate(Edition)
+      Visible: |-
+        =gSession.Role = "Employee" && gDA.Stage = "Draft"
+      Fill: |-
+        =ColorValue("#086F69")
+- DetailSend:
+    Control: Classic/Button@2.2.0
+    Properties:
+      X: |-
+        =Max(12, (Parent.Width - 680) / 2)
+      Y: |-
+        =292
+      Width: |-
+        =Min(680, Parent.Width - 24)
+      Height: |-
+        =42
+      Text: |-
+        ="Soumettre"
+      OnSelect: |-
+        =IfError(SmartProcure.Change(gDA.RequestId, gDA.Version, {Stage: "PendingApproval"}); Set(gSession, SmartProcure.Browse()); ClearCollect(colDA, gSession.Rows); Navigate(Liste); true, Notify("Échec de synchronisation. Actualisez avant de réessayer.", NotificationType.Error); false)
+      Visible: |-
+        =gSession.Role = "Employee" && gDA.Stage = "Draft"
+      Fill: |-
+        =ColorValue("#086F69")
+- DetailDrop:
+    Control: Classic/Button@2.2.0
+    Properties:
+      X: |-
+        =Max(12, (Parent.Width - 680) / 2)
+      Y: |-
+        =340
+      Width: |-
+        =Min(680, Parent.Width - 24)
+      Height: |-
+        =42
+      Text: |-
+        ="Supprimer…"
+      OnSelect: |-
+        =Navigate(Suppression)
+      Visible: |-
+        =gSession.Role = "Employee" && gDA.Stage = "Draft"
+      Fill: |-
+        =ColorValue("#086F69")
+- DetailManager:
+    Control: Classic/Button@2.2.0
+    Properties:
+      X: |-
+        =Max(12, (Parent.Width - 680) / 2)
+      Y: |-
+        =388
+      Width: |-
+        =Min(680, Parent.Width - 24)
+      Height: |-
+        =42
+      Text: |-
+        ="Examiner"
+      OnSelect: |-
+        =Navigate(Validation)
+      Visible: |-
+        =gSession.Role = "Manager" && gDA.Stage = "PendingApproval"
+      Fill: |-
+        =ColorValue("#086F69")
+- DetailBuy:
+    Control: Classic/Button@2.2.0
+    Properties:
+      X: |-
+        =Max(12, (Parent.Width - 680) / 2)
+      Y: |-
+        =436
+      Width: |-
+        =Min(680, Parent.Width - 24)
+      Height: |-
+        =42
+      Text: |-
+        ="Achats et réception"
+      OnSelect: |-
+        =Navigate(Achats)
+      Visible: |-
+        =gSession.Role = "Buyer" && gDA.Stage in ["Approved", "Ordered"]
+      Fill: |-
+        =ColorValue("#086F69")
+- DetailHome:
+    Control: Classic/Button@2.2.0
+    Properties:
+      X: |-
+        =Max(12, (Parent.Width - 680) / 2)
+      Y: |-
+        =484
+      Width: |-
+        =Min(680, Parent.Width - 24)
+      Height: |-
+        =42
+      Text: |-
+        ="Accueil"
+      OnSelect: |-
+        =Navigate(Accueil)
+      Visible: |-
+        =true
+      Fill: |-
+        =ColorValue("#086F69")

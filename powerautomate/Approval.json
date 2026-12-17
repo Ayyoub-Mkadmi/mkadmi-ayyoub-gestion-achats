@@ -1,0 +1,240 @@
+{
+  "$schema": "https://schema.management.azure.com/providers/Microsoft.Logic/schemas/2016-06-01/workflowdefinition.json#",
+  "contentVersion": "1.0.0.0",
+  "triggers": {
+    "Schedule": {
+      "type": "Recurrence",
+      "recurrence": {
+        "frequency": "Minute",
+        "interval": 5
+      },
+      "runtimeConfiguration": {
+        "concurrency": {
+          "runs": 1
+        }
+      }
+    }
+  },
+  "actions": {
+    "Init": {
+      "type": "InitializeVariable",
+      "inputs": {
+        "variables": [
+          {
+            "name": "Processed",
+            "type": "integer",
+            "value": 0
+          }
+        ]
+      },
+      "runAfter": {}
+    },
+    "Try": {
+      "type": "Scope",
+      "actions": {
+        "Browse": {
+          "type": "OpenApiConnection",
+          "inputs": {
+            "host": {
+              "apiId": "/providers/Microsoft.PowerApps/apis/shared_smartprocure",
+              "connectionName": "shared_smartprocure",
+              "operationId": "Browse"
+            },
+            "parameters": {}
+          },
+          "runAfter": {}
+        },
+        "EachRequest": {
+          "type": "Foreach",
+          "foreach": "@body('Browse')?['Rows']",
+          "actions": {
+            "Eligible": {
+              "type": "If",
+              "expression": "@equals(items('EachRequest')?['Stage'],'PendingApproval')",
+              "actions": {
+                "Lookup": {
+                  "type": "OpenApiConnection",
+                  "inputs": {
+                    "host": {
+                      "apiId": "/providers/Microsoft.PowerApps/apis/shared_sharepointonline",
+                      "connectionName": "shared_sharepointonline",
+                      "operationId": "GetItems"
+                    },
+                    "parameters": {
+                      "dataset": "https://TENANT.sharepoint.com/sites/SmartProcure",
+                      "table": "SPJournal",
+                      "$filter": "Title eq '@{concat('Approval-',items('EachRequest')?['RequestId'],'-',items('EachRequest')?['Stage'])}'",
+                      "$top": 1
+                    }
+                  },
+                  "runAfter": {}
+                },
+                "IfNew": {
+                  "type": "If",
+                  "expression": "@empty(body('Lookup')?['value'])",
+                  "actions": {
+                    "Ask": {
+                      "type": "OpenApiConnectionWebhook",
+                      "inputs": {
+                        "host": {
+                          "apiId": "/providers/Microsoft.PowerApps/apis/shared_approvals",
+                          "connectionName": "shared_approvals",
+                          "operationId": "StartAndWaitForAnApproval"
+                        },
+                        "parameters": {
+                          "approvalType": "Basic",
+                          "WebhookApprovalCreationInput/title": "SmartProcure @{items('EachRequest')?['RequestId']} • @{items('EachRequest')?['Stage']}",
+                          "WebhookApprovalCreationInput/assignedTo": "@items('EachRequest')?['ManagerEmail']",
+                          "WebhookApprovalCreationInput/details": "Article @{items('EachRequest')?['ItemNo']} / @{items('EachRequest')?['Qty']} / @{items('EachRequest')?['Amount']} LCY. @{items('EachRequest')?['Purpose']}"
+                        }
+                      },
+                      "runAfter": {},
+                      "limit": {
+                        "timeout": "P3D"
+                      }
+                    },
+                    "Decide": {
+                      "type": "If",
+                      "expression": "@equals(body('Ask')?['outcome'],'Approve')",
+                      "actions": {
+                        "Approve": {
+                          "type": "OpenApiConnection",
+                          "inputs": {
+                            "host": {
+                              "apiId": "/providers/Microsoft.PowerApps/apis/shared_smartprocure",
+                              "connectionName": "shared_smartprocure",
+                              "operationId": "Change"
+                            },
+                            "parameters": {
+                              "RequestId": "@items('EachRequest')?['RequestId']",
+                              "If-Match": "@items('EachRequest')?['Version']",
+                              "body/Stage": "Approved"
+                            }
+                          },
+                          "runAfter": {}
+                        }
+                      },
+                      "runAfter": {
+                        "Ask": [
+                          "Succeeded"
+                        ]
+                      },
+                      "else": {
+                        "actions": {
+                          "Reject": {
+                            "type": "OpenApiConnection",
+                            "inputs": {
+                              "host": {
+                                "apiId": "/providers/Microsoft.PowerApps/apis/shared_smartprocure",
+                                "connectionName": "shared_smartprocure",
+                                "operationId": "Change"
+                              },
+                              "parameters": {
+                                "RequestId": "@items('EachRequest')?['RequestId']",
+                                "If-Match": "@items('EachRequest')?['Version']",
+                                "body/Stage": "Rejected",
+                                "body/Reason": "@take(if(empty(first(body('Ask')?['responses'])?['comments']),'Refus du responsable',first(body('Ask')?['responses'])?['comments']),100)"
+                              }
+                            },
+                            "runAfter": {}
+                          }
+                        }
+                      }
+                    },
+                    "Log": {
+                      "type": "OpenApiConnection",
+                      "inputs": {
+                        "host": {
+                          "apiId": "/providers/Microsoft.PowerApps/apis/shared_sharepointonline",
+                          "connectionName": "shared_sharepointonline",
+                          "operationId": "PostItem"
+                        },
+                        "parameters": {
+                          "dataset": "https://TENANT.sharepoint.com/sites/SmartProcure",
+                          "table": "SPJournal",
+                          "item/Title": "@concat('Approval-',items('EachRequest')?['RequestId'],'-',items('EachRequest')?['Stage'])"
+                        }
+                      },
+                      "runAfter": {
+                        "Decide": [
+                          "Succeeded"
+                        ]
+                      }
+                    },
+                    "Count": {
+                      "type": "IncrementVariable",
+                      "inputs": {
+                        "name": "Processed",
+                        "value": 1
+                      },
+                      "runAfter": {
+                        "Log": [
+                          "Succeeded"
+                        ]
+                      }
+                    }
+                  },
+                  "runAfter": {
+                    "Lookup": [
+                      "Succeeded"
+                    ]
+                  }
+                }
+              },
+              "runAfter": {}
+            }
+          },
+          "runAfter": {
+            "Browse": [
+              "Succeeded"
+            ]
+          },
+          "runtimeConfiguration": {
+            "concurrency": {
+              "repetitions": 1
+            }
+          }
+        }
+      },
+      "runAfter": {
+        "Init": [
+          "Succeeded"
+        ]
+      }
+    },
+    "Catch": {
+      "type": "OpenApiConnection",
+      "inputs": {
+        "host": {
+          "apiId": "/providers/Microsoft.PowerApps/apis/shared_office365",
+          "connectionName": "shared_office365",
+          "operationId": "SendEmailV2"
+        },
+        "parameters": {
+          "emailMessage/To": "support@example.invalid",
+          "emailMessage/Subject": "SmartProcure Approval en échec",
+          "emailMessage/Body": "Vérifier la connexion, le journal et la version NAV. Exécution @{workflow().run.name}"
+        }
+      },
+      "runAfter": {
+        "Try": [
+          "Failed",
+          "TimedOut"
+        ]
+      }
+    },
+    "Failed": {
+      "type": "Terminate",
+      "inputs": {
+        "runStatus": "Failed"
+      },
+      "runAfter": {
+        "Catch": [
+          "Succeeded",
+          "Failed",
+          "TimedOut"
+        ]
+      }
+    }
+  }
+}

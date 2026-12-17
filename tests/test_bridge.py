@@ -1,0 +1,52 @@
+﻿import sys,unittest
+from pathlib import Path
+from unittest.mock import patch
+sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'bridge'))
+import api
+
+class BridgeTests(unittest.TestCase):
+    def setUp(self):
+        api.app.config.update(TESTING=True,PEOPLE={r:[r,''] for r in ['EMPLOYEE','MANAGER','BUYER','READER']})
+        api.app.config['PEOPLE']={k:[k.title(),''] for k in api.app.config['PEOPLE']}
+        self.c=api.app.test_client()
+        self.r=dict(RequestId='DA000001',OwnerId='EMPLOYEE',ManagerId='MANAGER',Stage='Draft')
+        self.r['@odata.etag']='v1'
+        p=patch('api.nav',return_value=self.r)
+        self.nav=p.start()
+        self.addCleanup(p.stop)
+    def call(self,role='Employee',verb='PATCH',ver='v1',**body):
+        return self.c.open('/requests/DA000001',method=verb,auth=(role,'fiction'),headers={'If-Match':ver},json=body).status_code
+    def test_matrix(self):
+        valid={('Employee','Draft','Draft'),('Employee','Draft','PendingApproval'),
+               ('Manager','PendingApproval','Approved'),('Manager','PendingApproval','Rejected'),
+               ('Buyer','Approved','Ordered'),('Buyer','Ordered','Completed')}
+        stages='Draft PendingApproval Approved Rejected Ordered Completed'.split()
+        for role in ['Employee','Manager','Buyer','Reader']:
+            for old in stages:
+                self.r['Stage']=old
+                for new in stages:
+                    body={'Stage':new}
+                    if role=='Manager': body['Reason']='test'
+                    self.assertEqual(self.call(role,**body),200 if (role,old,new) in valid else 403)
+    def test_stale(self):
+        self.assertEqual(self.call(ver='old'),412)
+    def test_injection(self):
+        self.assertEqual(self.call(Amount=1),403)
+    def test_ownership(self):
+        self.r['OwnerId']='OTHER'
+        self.assertEqual(self.call(),403)
+    def test_list(self):
+        self.nav.return_value={'value':[self.r,dict(self.r,OwnerId='OTHER')]}
+        self.assertEqual(len(self.c.get('/requests',auth=('Employee','fiction')).json['Rows']),1)
+    def test_reason(self):
+        self.r['Stage']='PendingApproval'
+        self.assertEqual(self.call('Manager',Stage='Rejected'),400)
+    def test_delete(self):
+        self.assertEqual(self.call(verb='DELETE'),200)
+        self.r['Stage']='Approved'
+        self.assertEqual(self.call(verb='DELETE'),403)
+    def test_create(self):
+        self.assertEqual(self.c.post('/requests',json={'Qty':1},auth=('Employee','fiction')).status_code,201)
+    def test_anonymous(self):
+        self.assertEqual(self.c.get('/requests').status_code,401)
+if __name__=='__main__': unittest.main()

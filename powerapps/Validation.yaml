@@ -1,0 +1,112 @@
+﻿- ValidationTitle:
+    Control: Label@2.5.1
+    Properties:
+      X: |-
+        =Max(12, (Parent.Width - 680) / 2)
+      Y: |-
+        =10
+      Width: |-
+        =Min(680, Parent.Width - 24)
+      Height: |-
+        =54
+      Text: |-
+        ="SMARTPROCURE   /   Validation"
+      Size: |-
+        =17
+      Color: |-
+        =Color.White
+      Fill: |-
+        =ColorValue("#102F48")
+- ValidationAsk:
+    Control: Label@2.5.1
+    Properties:
+      X: |-
+        =Max(12, (Parent.Width - 680) / 2)
+      Y: |-
+        =70
+      Width: |-
+        =Min(680, Parent.Width - 24)
+      Height: |-
+        =52
+      Text: |-
+        =gDA.RequestId & "   •   " & gDA.Amount & " LCY"
+      Size: |-
+        =14
+      Color: |-
+        =ColorValue("#102F48")
+      Fill: |-
+        =ColorValue("#EAF4F2")
+- ValidationReason:
+    Control: Classic/TextInput@2.3.2
+    Properties:
+      X: |-
+        =Max(12, (Parent.Width - 680) / 2)
+      Y: |-
+        =128
+      Width: |-
+        =Min(680, Parent.Width - 24)
+      Height: |-
+        =42
+      HintText: |-
+        ="Motif obligatoire pour refuser"
+      Default: |-
+        =""
+      AccessibleLabel: |-
+        ="Motif obligatoire pour refuser"
+- ValidationOk:
+    Control: Classic/Button@2.2.0
+    Properties:
+      X: |-
+        =Max(12, (Parent.Width - 680) / 2)
+      Y: |-
+        =176
+      Width: |-
+        =Min(680, Parent.Width - 24)
+      Height: |-
+        =42
+      Text: |-
+        ="Approuver"
+      OnSelect: |-
+        =IfError(SmartProcure.Change(gDA.RequestId, gDA.Version, {Stage: "Approved"}); Set(gSession, SmartProcure.Browse()); ClearCollect(colDA, gSession.Rows); Navigate(Liste); true, Notify("Échec de synchronisation. Actualisez avant de réessayer.", NotificationType.Error); false)
+      Visible: |-
+        =true
+      Fill: |-
+        =ColorValue("#086F69")
+- ValidationNo:
+    Control: Classic/Button@2.2.0
+    Properties:
+      X: |-
+        =Max(12, (Parent.Width - 680) / 2)
+      Y: |-
+        =224
+      Width: |-
+        =Min(680, Parent.Width - 24)
+      Height: |-
+        =42
+      Text: |-
+        ="Refuser"
+      OnSelect: |-
+        =IfError(SmartProcure.Change(gDA.RequestId, gDA.Version, {Stage: "Rejected", Reason: Trim(ValidationReason.Text)}); Set(gSession, SmartProcure.Browse()); ClearCollect(colDA, gSession.Rows); Navigate(Liste); true, Notify("Échec de synchronisation. Actualisez avant de réessayer.", NotificationType.Error); false)
+      Visible: |-
+        =!IsBlank(Trim(ValidationReason.Text))
+      Fill: |-
+        =ColorValue("#086F69")
+- ValidationHome:
+    Control: Classic/Button@2.2.0
+    Properties:
+      X: |-
+        =Max(12, (Parent.Width - 680) / 2)
+      Y: |-
+        =272
+      Width: |-
+        =Min(680, Parent.Width - 24)
+      Height: |-
+        =42
+      Text: |-
+        ="Accueil"
+      OnSelect: |-
+        =Navigate(Accueil)
+      Visible: |-
+        =true
+      Fill: |-
+        =ColorValue("#086F69")
