@@ -1,0 +1,12 @@
+﻿{
+  "id": "dda47931-9917-48e0-ad05-5c3d41f7ca13",
+  "name": "SP Services",
+  "publisher": "SmartProcure",
+  "version": "1.0.0.0",
+  "platform": "11.0.0.0",
+  "application": "11.0.0.0",
+  "idRange": {
+    "from": 50102,
+    "to": 50109
+  }
+}
