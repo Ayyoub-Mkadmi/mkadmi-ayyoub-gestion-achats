@@ -1,0 +1,36 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.1.0/schema.json",
+  "name": "00000000000000000102",
+  "position": {
+    "x": 515,
+    "y": 16,
+    "z": 2,
+    "width": 242,
+    "height": 136,
+    "tabOrder": 2
+  },
+  "visual": {
+    "visualType": "card",
+    "query": {
+      "queryState": {
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Demandes"
+                    }
+                  },
+                  "Property": "En attente"
+                }
+              },
+              "queryRef": "Demandes.En attente"
+            }
+          ]
+        }
+      }
+    }
+  }
+}
