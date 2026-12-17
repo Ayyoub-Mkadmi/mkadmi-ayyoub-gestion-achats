@@ -10,3 +10,6 @@ actors.json
 .pbi/
 *.abf
 *.pbix.tmp
+.platform
+diagramLayout.json
+~*
