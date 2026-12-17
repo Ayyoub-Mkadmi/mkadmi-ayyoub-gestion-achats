@@ -47,7 +47,7 @@ Quatorze tests Python couvrent les contrôles de structure et l’API avec un do
 Ces chiffres proviennent du CSV pédagogique. Ils diffèrent donc de l’état NAV local. Les cartes ont été contrôlées après actualisation du modèle typé dans Power BI Desktop.""","powerbi"),
 ("09    Conclusion","Conditions de la démonstration complète","Une recette multi-utilisateur reste indispensable.",
 """Les résultats vérifiés portent sur l’extension locale, la publication des services, le cycle du brouillon à la soumission, le refus de l’auto-approbation, le report et les indicateurs Power BI.
-L’établissement doit fournir une licence C/AL et autoriser un environnement Power Platform. Le compte universitaire a été authentifié mais aucun environnement accessible n’a été retourné. La création d’un environnement développeur est désactivée pour les non-administrateurs.
+La compilation C/AL reste à vérifier avec une licence adaptée. Le module Microsoft.PowerApps.PowerShell confirme un environnement par défaut et les autorisations de création d’applications, de flux, de connecteurs personnalisés et de passerelles. La restriction concerne la création d’un nouvel environnement Developer. Il reste à vérifier la licence effective du connecteur NAV et la connexion à la passerelle.
 La recette finale doit lier les connexions de test, confirmer la séparation des rôles, vérifier une réception partielle puis complète et provoquer un échec de flux contrôlé. Les exports Studio et la vidéo doivent être produits à partir de cette exécution. Les procédures et quatorze cas de recette sont fournis dans le dépôt.""",None)]
 navy='#102F48';teal='#08756F';mist='#EAF5F4'
 pdf=Canvas('rapport/SmartProcure.pdf',pagesize=A4)

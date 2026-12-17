@@ -18,7 +18,7 @@ Une demande conserve sa référence depuis le brouillon jusqu’au rapprochement
 | Power Automate | Trois modèles JSON et vérification de leurs dépendances | Lier les connexions, tester et exporter la solution. |
 | Power BI | Projet PBIP actualisé dans Desktop sur six lignes fictives. Cinq valeurs vérifiées. | L’actualisation connectée à NAV est facultative. |
 
-Le compte universitaire s’est authentifié mais la liste des environnements accessibles était vide. La création d’un environnement Developer est désactivée pour les non-administrateurs. Demander un environnement de TP avec droits de création, connecteurs personnalisés et passerelle. Le circuit complet et la vidéo restent à réaliser après la recette multi-utilisateur.
+Le module Microsoft.PowerApps.PowerShell confirme un environnement par défaut et les autorisations de création d’applications, de flux, de connecteurs personnalisés et de passerelles. La restriction concerne la création d’un nouvel environnement Developer. Il reste à vérifier la licence effective du connecteur NAV et la connexion à la passerelle. Le circuit complet et la vidéo restent à réaliser après la recette multi-utilisateur.
 
 ## Architecture cible
 
