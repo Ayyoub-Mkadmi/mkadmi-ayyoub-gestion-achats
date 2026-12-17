@@ -1,0 +1,362 @@
+OBJECT Table 50100 SP Request
+{
+  OBJECT-PROPERTIES
+  {
+    Version List=SP1.0;
+  }
+  PROPERTIES
+  {
+    OnInsert=BEGIN
+               Rules.Initialise(Rec);
+             END;
+    OnModify=BEGIN
+               Rules.Change(Rec,xRec);
+             END;
+    OnDelete=BEGIN
+               Rules.CheckOwner(Rec);
+             END;
+    OnRename=BEGIN
+               ERROR('Immutable key.');
+             END;
+  }
+  FIELDS
+  {
+    { 1    ;   ;RequestId           ;Code20        ; }
+    { 2    ;   ;OwnerId             ;Code50        ; }
+    { 3    ;   ;ManagerId           ;Code50        ; }
+    { 4    ;   ;VendorNo            ;Code20        ;TableRelation=Vendor }
+    { 5    ;   ;ItemNo              ;Code20        ;TableRelation=Item }
+    { 6    ;   ;Qty                 ;Decimal       ; }
+    { 7    ;   ;UnitCost            ;Decimal       ; }
+    { 8    ;   ;Amount              ;Decimal       ; }
+    { 9    ;   ;Purpose             ;Text100       ; }
+    { 10   ;   ;Stage               ;Option        ;OptionString=Draft,PendingApproval,Approved,Rejected,Ordered,Completed }
+    { 11   ;   ;Reason              ;Text100       ; }
+    { 12   ;   ;CreatedOn           ;Date          ; }
+    { 13   ;   ;DueOn               ;Date          ; }
+    { 14   ;   ;OrderNo             ;Code20        ; }
+  }
+  KEYS
+  {
+    {    ;RequestId;Clustered=Yes }
+  }
+  FIELDGROUPS
+  {
+  }
+  CODE
+  {
+    VAR
+      Rules@1000 : Codeunit 50100;
+
+    BEGIN
+    END.
+  }
+}
+
+OBJECT Page 50100 SP Requests
+{
+  OBJECT-PROPERTIES
+  {
+    Version List=SP1.0;
+  }
+  PROPERTIES
+  {
+    PageType=List;
+    SourceTable=Table50100;
+    DelayedInsert=Yes;
+  }
+  CONTROLS
+  {
+    { 1 ;0 ;Container ; ;ContainerType=ContentArea }
+    { 2 ;1 ;Group ; ;GroupType=Repeater }
+    { 11 ;2 ;Field ;  ;Editable=No;SourceExpr=RequestId }
+    { 12 ;2 ;Field ;  ;Editable=No;SourceExpr=OwnerId }
+    { 13 ;2 ;Field ;  ;Editable=No;SourceExpr=ManagerId }
+    { 14 ;2 ;Field ;  ;SourceExpr=VendorNo }
+    { 15 ;2 ;Field ;  ;SourceExpr=ItemNo }
+    { 16 ;2 ;Field ;  ;SourceExpr=Qty }
+    { 17 ;2 ;Field ;  ;SourceExpr=UnitCost }
+    { 18 ;2 ;Field ;  ;Editable=No;SourceExpr=Amount }
+    { 19 ;2 ;Field ;  ;SourceExpr=Purpose }
+    { 20 ;2 ;Field ;  ;SourceExpr=Stage }
+    { 21 ;2 ;Field ;  ;SourceExpr=Reason }
+    { 22 ;2 ;Field ;  ;Editable=No;SourceExpr=CreatedOn }
+    { 23 ;2 ;Field ;  ;Editable=No;SourceExpr=DueOn }
+    { 24 ;2 ;Field ;  ;Editable=No;SourceExpr=OrderNo }
+  }
+  CODE
+  {
+
+    BEGIN
+    END.
+  }
+}
+
+OBJECT Table 50101 SP Actor
+{
+  OBJECT-PROPERTIES
+  {
+    Version List=SP1.0;
+  }
+  PROPERTIES
+  {
+  }
+  FIELDS
+  {
+    { 1    ;   ;Login               ;Code50        ; }
+    { 2    ;   ;Profile             ;Option        ;OptionString=Employee,Manager,Buyer }
+    { 3    ;   ;ManagerId           ;Code50        ; }
+    { 4    ;   ;Enabled             ;Boolean       ; }
+  }
+  KEYS
+  {
+    {    ;Login;Clustered=Yes }
+  }
+  FIELDGROUPS
+  {
+  }
+  CODE
+  {
+
+    BEGIN
+    END.
+  }
+}
+
+OBJECT Page 50101 SP Actors
+{
+  OBJECT-PROPERTIES
+  {
+    Version List=SP1.0;
+  }
+  PROPERTIES
+  {
+    PageType=List;
+    SourceTable=Table50101;
+    DelayedInsert=Yes;
+  }
+  CONTROLS
+  {
+    { 1 ;0 ;Container ; ;ContainerType=ContentArea }
+    { 2 ;1 ;Group ; ;GroupType=Repeater }
+    { 11 ;2 ;Field ;  ;SourceExpr=Login }
+    { 12 ;2 ;Field ;  ;SourceExpr=Profile }
+    { 13 ;2 ;Field ;  ;SourceExpr=ManagerId }
+    { 14 ;2 ;Field ;  ;SourceExpr=Enabled }
+  }
+  CODE
+  {
+
+    BEGIN
+    END.
+  }
+}
+
+OBJECT Codeunit 50100 SP Rules
+{
+  OBJECT-PROPERTIES
+  {
+    Version List=SP1.0;
+  }
+  PROPERTIES
+  {
+  }
+  CODE
+  {
+    PROCEDURE Initialise@1015(VAR R@1000 : Record 50100);
+    VAR
+      Series@1001 : Codeunit 396;
+      U@1002 : Record 50101;
+    BEGIN
+      U.GET(USERID);
+      U.TESTFIELD(Enabled,TRUE);
+      U.TESTFIELD(Profile,U.Profile::Employee);
+      U.TESTFIELD(ManagerId);
+      R.RequestId := Series.GetNextNo('SP-REQ',WORKDATE,TRUE);
+      R.OwnerId := USERID;
+      R.ManagerId := U.ManagerId;
+      U.GET(R.ManagerId);
+      U.TESTFIELD(Enabled,TRUE);
+      U.TESTFIELD(Profile,U.Profile::Manager);
+      R.CreatedOn := TODAY;
+      R.TESTFIELD(Stage,R.Stage::Draft);
+      R.TESTFIELD(OrderNo,'');
+      R.TESTFIELD(Reason,'');
+      R.TESTFIELD(DueOn,0D);
+      IF (R.Qty < 0) OR (R.UnitCost < 0) THEN ERROR('Negative value.');
+      R.Amount := ROUND(R.Qty * R.UnitCost,0.01);
+    END;
+    
+    PROCEDURE CheckOwner@1016(R@1003 : Record 50100);
+    VAR
+      U@1004 : Record 50101;
+    BEGIN
+      U.GET(USERID);
+      U.TESTFIELD(Enabled,TRUE);
+      U.TESTFIELD(Profile,U.Profile::Employee);
+      R.TESTFIELD(OwnerId,USERID);
+      R.TESTFIELD(Stage,R.Stage::Draft);
+    END;
+    
+    PROCEDURE Change@1017(VAR R@1005 : Record 50100;Old@1006 : Record 50100);
+    VAR
+      U@1007 : Record 50101;
+      V@1008 : Record 23;
+      I@1009 : Record 27;
+    BEGIN
+      U.GET(USERID);
+      U.TESTFIELD(Enabled,TRUE);
+      R.TESTFIELD(RequestId,Old.RequestId);
+      R.TESTFIELD(OwnerId,Old.OwnerId);
+      R.TESTFIELD(ManagerId,Old.ManagerId);
+      R.TESTFIELD(CreatedOn,Old.CreatedOn);
+      R.TESTFIELD(OrderNo,Old.OrderNo);
+      R.TESTFIELD(DueOn,Old.DueOn);
+      R.TESTFIELD(Amount,Old.Amount);
+      IF Old.Stage <> R.Stage::PendingApproval THEN
+        R.TESTFIELD(Reason,Old.Reason);
+      IF Old.Stage <> R.Stage::Draft THEN BEGIN
+        R.TESTFIELD(ItemNo,Old.ItemNo);
+        R.TESTFIELD(VendorNo,Old.VendorNo);
+        R.TESTFIELD(Qty,Old.Qty);
+        R.TESTFIELD(UnitCost,Old.UnitCost);
+        R.TESTFIELD(Purpose,Old.Purpose);
+      END;
+      CASE Old.Stage OF
+        R.Stage::Draft:
+          BEGIN
+            CheckOwner(Old);
+            IF (R.Qty < 0) OR (R.UnitCost < 0) THEN ERROR('Negative value.');
+            R.Amount := ROUND(R.Qty * R.UnitCost,0.01);
+            IF R.Stage = R.Stage::Draft THEN EXIT;
+            R.TESTFIELD(Stage,R.Stage::PendingApproval);
+            R.TESTFIELD(Purpose);
+            R.TESTFIELD(Amount);
+            I.GET(R.ItemNo);
+            I.TESTFIELD(Blocked,FALSE);
+            V.GET(R.VendorNo);
+            V.TESTFIELD(Blocked,V.Blocked::" ");
+            V.TESTFIELD("Currency Code",'');
+            R.DueOn := TODAY + 2;
+          END;
+        R.Stage::PendingApproval:
+          BEGIN
+            U.TESTFIELD(Profile,U.Profile::Manager);
+            R.TESTFIELD(ManagerId,USERID);
+            IF R.OwnerId = USERID THEN ERROR('Self approval denied.');
+            IF R.Stage = R.Stage::Rejected THEN R.TESTFIELD(Reason)
+            ELSE R.TESTFIELD(Stage,R.Stage::Approved);
+          END;
+        R.Stage::Approved:
+          BEGIN
+            U.TESTFIELD(Profile,U.Profile::Buyer);
+            R.TESTFIELD(Stage,R.Stage::Ordered);
+            MakeOrder(R);
+          END;
+        R.Stage::Ordered:
+          BEGIN
+            U.TESTFIELD(Profile,U.Profile::Buyer);
+            R.TESTFIELD(Stage,R.Stage::Completed);
+            CheckReceipt(R);
+          END;
+        ELSE ERROR('Closed request.');
+      END;
+    END;
+    
+    LOCAL PROCEDURE MakeOrder@1018(VAR R@1010 : Record 50100);
+    VAR
+      H@1011 : Record 38;
+      L@1012 : Record 39;
+    BEGIN
+      H.INIT;
+      H."Document Type" := H."Document Type"::Order;
+      H.INSERT(TRUE);
+      H.VALIDATE("Buy-from Vendor No.",R.VendorNo);
+      H.TESTFIELD("Currency Code",'');
+      H.VALIDATE("Prices Including VAT",FALSE);
+      H."Your Reference" := R.RequestId;
+      H.MODIFY(TRUE);
+      L.INIT;
+      L."Document Type" := H."Document Type";
+      L."Document No." := H."No.";
+      L."Line No." := 10000;
+      L.INSERT(TRUE);
+      L.VALIDATE(Type,L.Type::Item);
+      L.VALIDATE("No.",R.ItemNo);
+      L.VALIDATE(Quantity,R.Qty);
+      L.VALIDATE("Direct Unit Cost",R.UnitCost);
+      L.VALIDATE("Line Discount %",0);
+      L.TESTFIELD("Line Amount",R.Amount);
+      L.MODIFY(TRUE);
+      R.OrderNo := H."No.";
+    END;
+    
+    LOCAL PROCEDURE CheckReceipt@1019(R@1013 : Record 50100);
+    VAR
+      Receipt@1014 : Record 121;
+    BEGIN
+      R.TESTFIELD(OrderNo);
+      Receipt.SETRANGE("Order No.",R.OrderNo);
+      Receipt.SETRANGE("Order Line No.",10000);
+      Receipt.SETRANGE(Type,Receipt.Type::Item);
+      Receipt.SETRANGE("No.",R.ItemNo);
+      Receipt.CALCSUMS(Quantity);
+      IF Receipt.Quantity < R.Qty THEN ERROR('Receipt incomplete.');
+    END;
+    
+    BEGIN
+    END.
+  }
+}
+
+OBJECT Report 50100 SP Approval Backlog
+{
+  OBJECT-PROPERTIES
+  {
+    Version List=SP1.0;
+  }
+  PROPERTIES
+  {
+    ProcessingOnly=Yes;
+    OnPostReport=BEGIN
+                   MESSAGE('Pending: %1 | Overdue: %2 | Total LCY: %3',CountPending,Late,Exposure);
+                 END;
+  }
+  DATASET
+  {
+    { 1 ; ;DataItem;Request;
+      DataItemTable=Table50100;
+      DataItemTableView=WHERE(Stage=CONST(PendingApproval));
+      ReqFilterFields=ManagerId,DueOn;
+      OnAfterGetRecord=BEGIN
+                         CountPending += 1;
+                         Exposure += Amount;
+                         IF DueOn < TODAY THEN Late += 1;
+                       END; }
+  }
+  REQUESTPAGE
+  {
+    PROPERTIES
+    {
+    }
+    CONTROLS
+    {
+    }
+  }
+  LABELS
+  {
+  }
+  CODE
+  {
+    VAR
+      CountPending@1000 : Integer;
+      Late@1001 : Integer;
+      Exposure@1002 : Decimal;
+
+    BEGIN
+    END.
+  }
+  RDLDATA
+  {
+  }
+}
