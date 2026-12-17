@@ -1,0 +1,133 @@
+﻿- AccueilTitle:
+    Control: Label@2.5.1
+    Properties:
+      X: |-
+        =Max(12, (Parent.Width - 680) / 2)
+      Y: |-
+        =10
+      Width: |-
+        =Min(680, Parent.Width - 24)
+      Height: |-
+        =54
+      Text: |-
+        ="SMARTPROCURE   /   Accueil"
+      Size: |-
+        =17
+      Color: |-
+        =Color.White
+      Fill: |-
+        =ColorValue("#102F48")
+- AccueilRole:
+    Control: Label@2.5.1
+    Properties:
+      X: |-
+        =Max(12, (Parent.Width - 680) / 2)
+      Y: |-
+        =70
+      Width: |-
+        =Min(680, Parent.Width - 24)
+      Height: |-
+        =52
+      Text: |-
+        =gSession.Login & "  •  " & gSession.Role
+      Size: |-
+        =14
+      Color: |-
+        =ColorValue("#102F48")
+      Fill: |-
+        =ColorValue("#EAF4F2")
+- AccueilTotal:
+    Control: Label@2.5.1
+    Properties:
+      X: |-
+        =Max(12, (Parent.Width - 680) / 2)
+      Y: |-
+        =128
+      Width: |-
+        =Min(680, Parent.Width - 24)
+      Height: |-
+        =52
+      Text: |-
+        =CountRows(colDA) & " demandes   |   " & Text(Sum(Filter(colDA, Stage <> "Rejected"), Amount), "0.00") & " LCY hors refus"
+      Size: |-
+        =14
+      Color: |-
+        =ColorValue("#102F48")
+      Fill: |-
+        =ColorValue("#EAF4F2")
+- AccueilPending:
+    Control: Label@2.5.1
+    Properties:
+      X: |-
+        =Max(12, (Parent.Width - 680) / 2)
+      Y: |-
+        =186
+      Width: |-
+        =Min(680, Parent.Width - 24)
+      Height: |-
+        =52
+      Text: |-
+        =CountIf(colDA, Stage = "PendingApproval") & " en attente de validation"
+      Size: |-
+        =14
+      Color: |-
+        =ColorValue("#102F48")
+      Fill: |-
+        =ColorValue("#EAF4F2")
+- AccueilRefresh:
+    Control: Classic/Button@2.2.0
+    Properties:
+      X: |-
+        =Max(12, (Parent.Width - 680) / 2)
+      Y: |-
+        =244
+      Width: |-
+        =Min(680, Parent.Width - 24)
+      Height: |-
+        =42
+      Text: |-
+        ="Actualiser"
+      OnSelect: |-
+        =IfError(Set(gSession, SmartProcure.Browse()); ClearCollect(colDA, gSession.Rows); true, Notify("Échec de synchronisation. Actualisez avant de réessayer.", NotificationType.Error); false)
+      Visible: |-
+        =true
+      Fill: |-
+        =ColorValue("#086F69")
+- AccueilList:
+    Control: Classic/Button@2.2.0
+    Properties:
+      X: |-
+        =Max(12, (Parent.Width - 680) / 2)
+      Y: |-
+        =292
+      Width: |-
+        =Min(680, Parent.Width - 24)
+      Height: |-
+        =42
+      Text: |-
+        ="Mes demandes"
+      OnSelect: |-
+        =Navigate(Liste)
+      Visible: |-
+        =true
+      Fill: |-
+        =ColorValue("#086F69")
+- AccueilNew:
+    Control: Classic/Button@2.2.0
+    Properties:
+      X: |-
+        =Max(12, (Parent.Width - 680) / 2)
+      Y: |-
+        =340
+      Width: |-
+        =Min(680, Parent.Width - 24)
+      Height: |-
+        =42
+      Text: |-
+        ="Nouvelle demande"
+      OnSelect: |-
+        =Set(gDA, Blank()); Navigate(Edition)
+      Visible: |-
+        =gSession.Role = "Employee"
+      Fill: |-
+        =ColorValue("#086F69")

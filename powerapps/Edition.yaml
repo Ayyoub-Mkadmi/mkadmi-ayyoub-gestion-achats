@@ -1,0 +1,142 @@
+﻿- EditionTitle:
+    Control: Label@2.5.1
+    Properties:
+      X: |-
+        =Max(12, (Parent.Width - 680) / 2)
+      Y: |-
+        =10
+      Width: |-
+        =Min(680, Parent.Width - 24)
+      Height: |-
+        =54
+      Text: |-
+        ="SMARTPROCURE   /   Edition"
+      Size: |-
+        =17
+      Color: |-
+        =Color.White
+      Fill: |-
+        =ColorValue("#102F48")
+- EditionVendorNo:
+    Control: Classic/TextInput@2.3.2
+    Properties:
+      X: |-
+        =Max(12, (Parent.Width - 680) / 2)
+      Y: |-
+        =70
+      Width: |-
+        =Min(680, Parent.Width - 24)
+      Height: |-
+        =42
+      HintText: |-
+        ="Fournisseur"
+      Default: |-
+        =Text(gDA.VendorNo)
+      AccessibleLabel: |-
+        ="Fournisseur"
+- EditionItemNo:
+    Control: Classic/TextInput@2.3.2
+    Properties:
+      X: |-
+        =Max(12, (Parent.Width - 680) / 2)
+      Y: |-
+        =118
+      Width: |-
+        =Min(680, Parent.Width - 24)
+      Height: |-
+        =42
+      HintText: |-
+        ="Article"
+      Default: |-
+        =Text(gDA.ItemNo)
+      AccessibleLabel: |-
+        ="Article"
+- EditionQty:
+    Control: Classic/TextInput@2.3.2
+    Properties:
+      X: |-
+        =Max(12, (Parent.Width - 680) / 2)
+      Y: |-
+        =166
+      Width: |-
+        =Min(680, Parent.Width - 24)
+      Height: |-
+        =42
+      HintText: |-
+        ="Quantité"
+      Default: |-
+        =Text(gDA.Qty)
+      AccessibleLabel: |-
+        ="Quantité"
+- EditionUnitCost:
+    Control: Classic/TextInput@2.3.2
+    Properties:
+      X: |-
+        =Max(12, (Parent.Width - 680) / 2)
+      Y: |-
+        =214
+      Width: |-
+        =Min(680, Parent.Width - 24)
+      Height: |-
+        =42
+      HintText: |-
+        ="Prix unitaire HT"
+      Default: |-
+        =Text(gDA.UnitCost)
+      AccessibleLabel: |-
+        ="Prix unitaire HT"
+- EditionPurpose:
+    Control: Classic/TextInput@2.3.2
+    Properties:
+      X: |-
+        =Max(12, (Parent.Width - 680) / 2)
+      Y: |-
+        =262
+      Width: |-
+        =Min(680, Parent.Width - 24)
+      Height: |-
+        =42
+      HintText: |-
+        ="Justification"
+      Default: |-
+        =Text(gDA.Purpose)
+      AccessibleLabel: |-
+        ="Justification"
+- EditionSave:
+    Control: Classic/Button@2.2.0
+    Properties:
+      X: |-
+        =Max(12, (Parent.Width - 680) / 2)
+      Y: |-
+        =310
+      Width: |-
+        =Min(680, Parent.Width - 24)
+      Height: |-
+        =42
+      Text: |-
+        ="Enregistrer"
+      OnSelect: |-
+        =If(!IsNumeric(EditionQty.Text) || !IsNumeric(EditionUnitCost.Text) || Value(EditionQty.Text) <= 0 || Value(EditionUnitCost.Text) <= 0 || IsBlank(Trim(EditionPurpose.Text)), Notify("Vérifiez les valeurs", NotificationType.Warning), IfError(If(IsBlank(gDA.RequestId), SmartProcure.CreateDraft({VendorNo: Trim(EditionVendorNo.Text), ItemNo: Trim(EditionItemNo.Text), Qty: Value(EditionQty.Text), UnitCost: Value(EditionUnitCost.Text), Purpose: Trim(EditionPurpose.Text)}); true, SmartProcure.Change(gDA.RequestId, gDA.Version, {VendorNo: Trim(EditionVendorNo.Text), ItemNo: Trim(EditionItemNo.Text), Qty: Value(EditionQty.Text), UnitCost: Value(EditionUnitCost.Text), Purpose: Trim(EditionPurpose.Text)}); true); Set(gSession, SmartProcure.Browse()); ClearCollect(colDA, gSession.Rows); Navigate(Liste); true, Notify("Échec de synchronisation. Actualisez avant de réessayer.", NotificationType.Error); false))
+      Visible: |-
+        =true
+      Fill: |-
+        =ColorValue("#086F69")
+- EditionHome:
+    Control: Classic/Button@2.2.0
+    Properties:
+      X: |-
+        =Max(12, (Parent.Width - 680) / 2)
+      Y: |-
+        =358
+      Width: |-
+        =Min(680, Parent.Width - 24)
+      Height: |-
+        =42
+      Text: |-
+        ="Accueil"
+      OnSelect: |-
+        =Navigate(Accueil)
+      Visible: |-
+        =true
+      Fill: |-
+        =ColorValue("#086F69")

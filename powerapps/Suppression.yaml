@@ -1,0 +1,95 @@
+﻿- SuppressionTitle:
+    Control: Label@2.5.1
+    Properties:
+      X: |-
+        =Max(12, (Parent.Width - 680) / 2)
+      Y: |-
+        =10
+      Width: |-
+        =Min(680, Parent.Width - 24)
+      Height: |-
+        =54
+      Text: |-
+        ="SMARTPROCURE   /   Suppression"
+      Size: |-
+        =17
+      Color: |-
+        =Color.White
+      Fill: |-
+        =ColorValue("#102F48")
+- SuppressionAsk:
+    Control: Label@2.5.1
+    Properties:
+      X: |-
+        =Max(12, (Parent.Width - 680) / 2)
+      Y: |-
+        =70
+      Width: |-
+        =Min(680, Parent.Width - 24)
+      Height: |-
+        =52
+      Text: |-
+        = "Supprimer le brouillon " & gDA.RequestId & " ?"
+      Size: |-
+        =14
+      Color: |-
+        =ColorValue("#102F48")
+      Fill: |-
+        =ColorValue("#EAF4F2")
+- SuppressionYes:
+    Control: Classic/Button@2.2.0
+    Properties:
+      X: |-
+        =Max(12, (Parent.Width - 680) / 2)
+      Y: |-
+        =128
+      Width: |-
+        =Min(680, Parent.Width - 24)
+      Height: |-
+        =42
+      Text: |-
+        ="Confirmer"
+      OnSelect: |-
+        =IfError(SmartProcure.RemoveDraft(gDA.RequestId, gDA.Version); Set(gSession, SmartProcure.Browse()); ClearCollect(colDA, gSession.Rows); Navigate(Liste); true, Notify("Échec de synchronisation. Actualisez avant de réessayer.", NotificationType.Error); false)
+      Visible: |-
+        =true
+      Fill: |-
+        =ColorValue("#086F69")
+- SuppressionNo:
+    Control: Classic/Button@2.2.0
+    Properties:
+      X: |-
+        =Max(12, (Parent.Width - 680) / 2)
+      Y: |-
+        =176
+      Width: |-
+        =Min(680, Parent.Width - 24)
+      Height: |-
+        =42
+      Text: |-
+        ="Annuler"
+      OnSelect: |-
+        =Back()
+      Visible: |-
+        =true
+      Fill: |-
+        =ColorValue("#086F69")
+- SuppressionHome:
+    Control: Classic/Button@2.2.0
+    Properties:
+      X: |-
+        =Max(12, (Parent.Width - 680) / 2)
+      Y: |-
+        =224
+      Width: |-
+        =Min(680, Parent.Width - 24)
+      Height: |-
+        =42
+      Text: |-
+        ="Accueil"
+      OnSelect: |-
+        =Navigate(Accueil)
+      Visible: |-
+        =true
+      Fill: |-
+        =ColorValue("#086F69")
