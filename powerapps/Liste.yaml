@@ -1,93 +1,127 @@
-﻿- ListeTitle:
+- ListeTitle:
     Control: Label@2.5.1
     Properties:
-      X: |-
-        =Max(12, (Parent.Width - 680) / 2)
-      Y: |-
-        =10
-      Width: |-
-        =Min(680, Parent.Width - 24)
-      Height: |-
-        =54
-      Text: |-
-        ="SMARTPROCURE   /   Liste"
-      Size: |-
-        =17
-      Color: |-
-        =Color.White
-      Fill: |-
-        =ColorValue("#102F48")
-- ListeChoix:
-    Control: Classic/DropDown@2.3.1
+      X: =Max(12, (Parent.Width - 680) / 2)
+      Y: =10
+      Width: =Min(680, Parent.Width - 24)
+      Height: =54
+      Text: ="SMARTPROCURE   /   Liste"
+      Size: =17
+      Color: =Color.White
+      Fill: =ColorValue("#102F48")
+- ListeRecherche:
+    Control: Classic/TextInput@2.3.2
     Properties:
-      X: |-
-        =Max(12, (Parent.Width - 680) / 2)
-      Y: |-
-        =70
-      Width: |-
-        =Min(680, Parent.Width - 24)
-      Height: |-
-        =48
-      Items: |-
-        =Sort(colDA, RequestId, SortOrder.Descending)
-      Items.Value: |-
-        ="RequestId"
-      AccessibleLabel: |-
-        ="Demande"
-- ListeItem:
+      X: =Max(12, (Parent.Width - 680) / 2)
+      Y: =74
+      Width: =Min(680, Parent.Width - 24)
+      Height: =44
+      Size: =13
+      HintText: ="Numéro, article, état ou motif"
+      Default: =""
+      AccessibleLabel: ="Rechercher une demande"
+      OnChange: =Set(gPage, 0)
+- ListeCount:
     Control: Label@2.5.1
     Properties:
-      X: |-
-        =Max(12, (Parent.Width - 680) / 2)
-      Y: |-
-        =124
-      Width: |-
-        =Min(680, Parent.Width - 24)
-      Height: |-
-        =52
-      Text: |-
-        =ListeChoix.Selected.Purpose & "  •  " & ListeChoix.Selected.Stage
-      Size: |-
-        =14
-      Color: |-
-        =ColorValue("#102F48")
-      Fill: |-
-        =ColorValue("#EAF4F2")
-- ListeOpen:
+      X: =Max(12, (Parent.Width - 680) / 2)
+      Y: =120
+      Width: =Min(680, Parent.Width - 24)
+      Height: =36
+      Size: =13
+      Text: =CountRows(Sort(Filter(colDA, IsBlank(ListeRecherche.Text) || ListeRecherche.Text in RequestId || ListeRecherche.Text in Stage || ListeRecherche.Text in ItemNo || ListeRecherche.Text in Purpose), RequestId, SortOrder.Descending)) & " résultat(s)   •   Page " & (gPage + 1)
+- ListeRow1:
     Control: Classic/Button@2.2.0
     Properties:
-      X: |-
-        =Max(12, (Parent.Width - 680) / 2)
-      Y: |-
-        =182
-      Width: |-
-        =Min(680, Parent.Width - 24)
-      Height: |-
-        =42
-      Text: |-
-        ="Ouvrir"
-      OnSelect: |-
-        =Set(gDA, ListeChoix.Selected); Navigate(Detail)
-      Visible: |-
-        =!IsBlank(ListeChoix.Selected.RequestId)
-      Fill: |-
-        =ColorValue("#086F69")
+      X: =Max(12, (Parent.Width - 680) / 2)
+      Y: =158
+      Width: =Min(680, Parent.Width - 24)
+      Height: =54
+      Size: =13
+      Fill: =ColorValue("#086F69")
+      Text: '=With({r: Last(FirstN(Sort(Filter(colDA, IsBlank(ListeRecherche.Text) || ListeRecherche.Text in RequestId || ListeRecherche.Text in Stage || ListeRecherche.Text in ItemNo || ListeRecherche.Text in Purpose), RequestId, SortOrder.Descending), 5 * gPage + 1))}, r.RequestId & "  •  " & r.Stage & "  •  " & Text(r.Amount, "0.00") & " LCY" & Char(10) & Left(r.Purpose, 36))'
+      OnSelect: =Set(gDA, Last(FirstN(Sort(Filter(colDA, IsBlank(ListeRecherche.Text) || ListeRecherche.Text in RequestId || ListeRecherche.Text in Stage || ListeRecherche.Text in ItemNo || ListeRecherche.Text in Purpose), RequestId, SortOrder.Descending), 5 * gPage + 1))); Navigate(Detail)
+      Visible: =CountRows(Sort(Filter(colDA, IsBlank(ListeRecherche.Text) || ListeRecherche.Text in RequestId || ListeRecherche.Text in Stage || ListeRecherche.Text in ItemNo || ListeRecherche.Text in Purpose), RequestId, SortOrder.Descending)) >= 5 * gPage + 1
+- ListeRow2:
+    Control: Classic/Button@2.2.0
+    Properties:
+      X: =Max(12, (Parent.Width - 680) / 2)
+      Y: =217
+      Width: =Min(680, Parent.Width - 24)
+      Height: =54
+      Size: =13
+      Fill: =ColorValue("#086F69")
+      Text: '=With({r: Last(FirstN(Sort(Filter(colDA, IsBlank(ListeRecherche.Text) || ListeRecherche.Text in RequestId || ListeRecherche.Text in Stage || ListeRecherche.Text in ItemNo || ListeRecherche.Text in Purpose), RequestId, SortOrder.Descending), 5 * gPage + 2))}, r.RequestId & "  •  " & r.Stage & "  •  " & Text(r.Amount, "0.00") & " LCY" & Char(10) & Left(r.Purpose, 36))'
+      OnSelect: =Set(gDA, Last(FirstN(Sort(Filter(colDA, IsBlank(ListeRecherche.Text) || ListeRecherche.Text in RequestId || ListeRecherche.Text in Stage || ListeRecherche.Text in ItemNo || ListeRecherche.Text in Purpose), RequestId, SortOrder.Descending), 5 * gPage + 2))); Navigate(Detail)
+      Visible: =CountRows(Sort(Filter(colDA, IsBlank(ListeRecherche.Text) || ListeRecherche.Text in RequestId || ListeRecherche.Text in Stage || ListeRecherche.Text in ItemNo || ListeRecherche.Text in Purpose), RequestId, SortOrder.Descending)) >= 5 * gPage + 2
+- ListeRow3:
+    Control: Classic/Button@2.2.0
+    Properties:
+      X: =Max(12, (Parent.Width - 680) / 2)
+      Y: =276
+      Width: =Min(680, Parent.Width - 24)
+      Height: =54
+      Size: =13
+      Fill: =ColorValue("#086F69")
+      Text: '=With({r: Last(FirstN(Sort(Filter(colDA, IsBlank(ListeRecherche.Text) || ListeRecherche.Text in RequestId || ListeRecherche.Text in Stage || ListeRecherche.Text in ItemNo || ListeRecherche.Text in Purpose), RequestId, SortOrder.Descending), 5 * gPage + 3))}, r.RequestId & "  •  " & r.Stage & "  •  " & Text(r.Amount, "0.00") & " LCY" & Char(10) & Left(r.Purpose, 36))'
+      OnSelect: =Set(gDA, Last(FirstN(Sort(Filter(colDA, IsBlank(ListeRecherche.Text) || ListeRecherche.Text in RequestId || ListeRecherche.Text in Stage || ListeRecherche.Text in ItemNo || ListeRecherche.Text in Purpose), RequestId, SortOrder.Descending), 5 * gPage + 3))); Navigate(Detail)
+      Visible: =CountRows(Sort(Filter(colDA, IsBlank(ListeRecherche.Text) || ListeRecherche.Text in RequestId || ListeRecherche.Text in Stage || ListeRecherche.Text in ItemNo || ListeRecherche.Text in Purpose), RequestId, SortOrder.Descending)) >= 5 * gPage + 3
+- ListeRow4:
+    Control: Classic/Button@2.2.0
+    Properties:
+      X: =Max(12, (Parent.Width - 680) / 2)
+      Y: =335
+      Width: =Min(680, Parent.Width - 24)
+      Height: =54
+      Size: =13
+      Fill: =ColorValue("#086F69")
+      Text: '=With({r: Last(FirstN(Sort(Filter(colDA, IsBlank(ListeRecherche.Text) || ListeRecherche.Text in RequestId || ListeRecherche.Text in Stage || ListeRecherche.Text in ItemNo || ListeRecherche.Text in Purpose), RequestId, SortOrder.Descending), 5 * gPage + 4))}, r.RequestId & "  •  " & r.Stage & "  •  " & Text(r.Amount, "0.00") & " LCY" & Char(10) & Left(r.Purpose, 36))'
+      OnSelect: =Set(gDA, Last(FirstN(Sort(Filter(colDA, IsBlank(ListeRecherche.Text) || ListeRecherche.Text in RequestId || ListeRecherche.Text in Stage || ListeRecherche.Text in ItemNo || ListeRecherche.Text in Purpose), RequestId, SortOrder.Descending), 5 * gPage + 4))); Navigate(Detail)
+      Visible: =CountRows(Sort(Filter(colDA, IsBlank(ListeRecherche.Text) || ListeRecherche.Text in RequestId || ListeRecherche.Text in Stage || ListeRecherche.Text in ItemNo || ListeRecherche.Text in Purpose), RequestId, SortOrder.Descending)) >= 5 * gPage + 4
+- ListeRow5:
+    Control: Classic/Button@2.2.0
+    Properties:
+      X: =Max(12, (Parent.Width - 680) / 2)
+      Y: =394
+      Width: =Min(680, Parent.Width - 24)
+      Height: =54
+      Size: =13
+      Fill: =ColorValue("#086F69")
+      Text: '=With({r: Last(FirstN(Sort(Filter(colDA, IsBlank(ListeRecherche.Text) || ListeRecherche.Text in RequestId || ListeRecherche.Text in Stage || ListeRecherche.Text in ItemNo || ListeRecherche.Text in Purpose), RequestId, SortOrder.Descending), 5 * gPage + 5))}, r.RequestId & "  •  " & r.Stage & "  •  " & Text(r.Amount, "0.00") & " LCY" & Char(10) & Left(r.Purpose, 36))'
+      OnSelect: =Set(gDA, Last(FirstN(Sort(Filter(colDA, IsBlank(ListeRecherche.Text) || ListeRecherche.Text in RequestId || ListeRecherche.Text in Stage || ListeRecherche.Text in ItemNo || ListeRecherche.Text in Purpose), RequestId, SortOrder.Descending), 5 * gPage + 5))); Navigate(Detail)
+      Visible: =CountRows(Sort(Filter(colDA, IsBlank(ListeRecherche.Text) || ListeRecherche.Text in RequestId || ListeRecherche.Text in Stage || ListeRecherche.Text in ItemNo || ListeRecherche.Text in Purpose), RequestId, SortOrder.Descending)) >= 5 * gPage + 5
+- ListePrev:
+    Control: Classic/Button@2.2.0
+    Properties:
+      X: =Max(12, (Parent.Width - 680) / 2)
+      Y: =459
+      Width: =(Min(680, Parent.Width - 24) - 8) / 2
+      Height: =43
+      Size: =13
+      Fill: =ColorValue("#086F69")
+      Text: ="Précédent"
+      Visible: =gPage > 0
+      OnSelect: =Set(gPage, gPage - 1)
+- ListeNext:
+    Control: Classic/Button@2.2.0
+    Properties:
+      X: =ListePrev.X + ListePrev.Width + 8
+      Y: =459
+      Width: =(Min(680, Parent.Width - 24) - 8) / 2
+      Height: =43
+      Size: =13
+      Fill: =ColorValue("#086F69")
+      Text: ="Suivant"
+      Visible: =CountRows(Sort(Filter(colDA, IsBlank(ListeRecherche.Text) || ListeRecherche.Text in RequestId || ListeRecherche.Text in Stage || ListeRecherche.Text in ItemNo || ListeRecherche.Text in Purpose), RequestId, SortOrder.Descending)) > 5 * (gPage + 1)
+      OnSelect: =Set(gPage, gPage + 1)
 - ListeHome:
     Control: Classic/Button@2.2.0
     Properties:
-      X: |-
-        =Max(12, (Parent.Width - 680) / 2)
-      Y: |-
-        =230
-      Width: |-
-        =Min(680, Parent.Width - 24)
-      Height: |-
-        =42
-      Text: |-
-        ="Accueil"
-      OnSelect: |-
-        =Navigate(Accueil)
-      Visible: |-
-        =true
-      Fill: |-
-        =ColorValue("#086F69")
+      X: =Max(12, (Parent.Width - 680) / 2)
+      Y: =512
+      Width: =Min(680, Parent.Width - 24)
+      Height: =43
+      Size: =13
+      Fill: =ColorValue("#086F69")
+      Text: ="Accueil"
+      OnSelect: =Navigate(Accueil)

@@ -1,0 +1,20 @@
+﻿{
+  "id": "9f8e4f57-c70c-43bc-a657-5537b39b90c6",
+  "name": "SP QA Checks",
+  "publisher": "SmartProcure",
+  "version": "1.0.0.0",
+  "platform": "11.0.0.0",
+  "application": "11.0.0.0",
+  "idRange": {
+    "from": 50105,
+    "to": 50109
+  },
+  "dependencies": [
+    {
+      "appId": "354d2208-0748-4d33-bc5c-09eabfcb704e",
+      "name": "SmartProcure",
+      "publisher": "SmartProcure",
+      "version": "1.0.0.0"
+    }
+  ]
+}

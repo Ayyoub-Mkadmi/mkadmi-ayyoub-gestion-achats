@@ -1,6 +1,16 @@
 ﻿# SmartProcure Canvas
 
-Sources de contrôles à coller dans Studio, sans fichier msapp. Créer une application vierge téléphone dans la solution SmartProcure. Désactiver la mise à l’échelle et le verrouillage du rapport hauteur/largeur. Ajouter le connecteur SmartProcure décrit dans ../bridge. Créer sept écrans vides nommés Accueil, Liste, Edition, Detail, Validation, Achats et Suppression. Sur chaque écran utiliser Coller le code avec le YAML correspondant. Les expressions sont en syntaxe de création en-US. Si Studio refuse une version, créer le contrôle classique correspondant et reprendre les propriétés. Dans ListeChoix choisir RequestId comme champ affiché.
+Le fichier SmartProcure.msapp a été construit par PAC 2.17.1. La solution SmartProcureCanvas a été importée dans le tenant, puis réexportée. Les octets du .msapp obtenu correspondent à ceux du fichier livré. Cette vérification concerne les sept écrans et leurs formules. La connexion au service doit encore être ajoutée.
+
+Dans make.powerapps.com, choisir l’environnement par défaut, Applications → SmartProcure → Modifier. Sur un autre environnement, ouvrir SmartProcure.msapp dans Studio. Dans Données → Ajouter des données, sélectionner le connecteur SmartProcure, créer une connexion privée via la passerelle et conserver le nom SmartProcure dans les expressions. Exécuter le vérificateur et tester les deux premiers écrans. Liste.OnVisible initialise gPage à zéro et réinitialise ListeRecherche. Ne publier et partager qu’après test avec des comptes séparés.
+
+## Reconstruction
+
+Avec Python 3.10+, PyYAML et PAC 2.17.1 connecté, lancer Build.ps1 -Pac .\.tools\pac\pac.exe -Environment URL_DATAVERSE depuis la racine en précisant le chemin powerapps du script. Le connecteur doit exister. Le projet généré par canvas create utilise la disposition Experimental. Cette version dépréciée de PAC est nécessaire pour ce générateur. La solution de travail se trouve sous .tools/SmartProcureCanvas.zip.
+
+## Saisie manuelle de secours
+
+ Créer une application vierge téléphone dans la solution SmartProcure. Désactiver la mise à l’échelle et le verrouillage du rapport hauteur/largeur. Ajouter le connecteur SmartProcure décrit dans ../bridge. Créer sept écrans vides nommés Accueil, Liste, Edition, Detail, Validation, Achats et Suppression. Sur chaque écran utiliser Coller le code avec le YAML correspondant. Les expressions sont en syntaxe de création en-US. Si Studio refuse une version, créer le contrôle classique correspondant et reprendre les propriétés. Configurer Liste.OnVisible avec Set(gPage, 0); Reset(ListeRecherche).
 
 Accueil.OnVisible
 ```

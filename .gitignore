@@ -13,3 +13,9 @@ actors.json
 .platform
 diagramLayout.json
 ~*
+/on-premises data gateway installer/
+*.flf
+*.key
+*.pfx
+*.pem
+/Comparaison-SmartProcure.md

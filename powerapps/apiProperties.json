@@ -1,0 +1,44 @@
+﻿{
+  "properties": {
+    "connectionParameters": {
+      "username": {
+        "type": "string",
+        "uiDefinition": {
+          "displayName": "Identifiant Windows du laboratoire",
+          "constraints": {
+            "required": "true"
+          }
+        }
+      },
+      "password": {
+        "type": "securestring",
+        "uiDefinition": {
+          "displayName": "Mot de passe de test",
+          "constraints": {
+            "required": "true",
+            "clearText": false
+          }
+        }
+      },
+      "gateway": {
+        "type": "gatewaySetting",
+        "gatewaySettings": {
+          "dataSourceType": "CustomConnector",
+          "gatewayType": "OnPremises"
+        },
+        "uiDefinition": {
+          "displayName": "Passerelle locale",
+          "constraints": {
+            "required": "true"
+          }
+        }
+      }
+    },
+    "capabilities": [
+      "gateway"
+    ],
+    "iconBrandColor": "#086F69",
+    "publisher": "SmartProcure",
+    "description": "Demandes d’achat NAV 2018 pour le laboratoire CRONUS."
+  }
+}
