@@ -47,6 +47,13 @@ class BridgeTests(unittest.TestCase):
         self.assertEqual(self.call(verb='DELETE'),403)
     def test_create(self):
         self.assertEqual(self.c.post('/requests',json={'Qty':1},auth=('Employee','fiction')).status_code,201)
+    def test_gateway_probe(self):
+        denied=self.c.get('/')
+        self.assertEqual(denied.status_code,401)
+        self.assertIn('Basic',denied.headers['WWW-Authenticate'])
+        self.nav.assert_not_called()
+        self.assertEqual(self.c.get('/',auth=('Employee','fiction')).json,{'Connected':True})
+        self.nav.assert_called_once_with(params={'$top':1,'$select':'RequestId'})
     def test_anonymous(self):
         self.assertEqual(self.c.get('/requests').status_code,401)
 if __name__=='__main__': unittest.main()
