@@ -32,3 +32,11 @@ python tests/live_bridge.py
 ```
 
 Le dernier test crée et supprime un brouillon fictif dans SP QA et consomme un numéro. Il utilise le client de test Flask en mémoire. Il ne modifie pas le mode d’authentification du processus local. Le scénario de réception est documenté dans [tests/README.md](../tests/README.md).
+
+## Contrôle complémentaire du 17 décembre
+
+Les quatre extensions ont été recompilées avec le compilateur AL 0.12.15355. Les lectures SOAP WSDL et OData ont réussi. La relecture OData de SP QA confirme QA-REFUS au statut Rejected sans commande et QA-ACHAT au statut Completed pour deux unités et un montant de 250 sur la commande 106024.
+
+Le test Browse via la passerelle a renvoyé 401 au niveau de l’authentification NAV. Le [mode temporaire employé](../bridge/README.md) a ensuite permis une lecture locale de DA000002 avec contrôle du propriétaire. Le test depuis Power Apps reste à refaire avec cette connexion. Les 19 tests Python et les neuf contrôles de tests/live_bridge.py ont réussi localement.
+
+Pour reconstruire le dossier après compilation sur une copie Git propre, exécuter `python package_submission.py ../SmartProcure.zip` avec un chemin de sortie libre. SHA256SUMS.txt contient les empreintes des fichiers livrés.
