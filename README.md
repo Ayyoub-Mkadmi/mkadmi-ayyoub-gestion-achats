@@ -5,17 +5,17 @@ Projet individuel ERP • Ayyoub Mkadmi • Dynamics NAV 2018 UK
 
 Une demande conserve sa référence depuis le brouillon jusqu’au rapprochement avec les réceptions de la commande fournisseur. Le projet utilise uniquement des données métier fictives.
 
-[Rapport PDF](rapport/SmartProcure.pdf) · [Soutenance PowerPoint](presentation/SmartProcure.pptx) · [Diapositives PDF](presentation/SmartProcure.pdf) · [Guide utilisateur](docs/guide.md) · [Suivi](docs/suivi.md)
+[Rapport PDF](rapport/SmartProcure.pdf) · [Soutenance PowerPoint](presentation/SmartProcure.pptx) · [Diapositives PDF](presentation/SmartProcure.pdf) · [Guide utilisateur](docs/guide.md) · [Suivi](docs/suivi.md) · [Recette et reprise](docs/recette-integration.md)
 
 ## État de la recette du 17 décembre 2026
 
 | Composant | Vérification effectuée | Reste à faire |
 |---|---|---|
 | NAV 2018 | Extension AL 11 installée dans CRONUS UK Ltd., série SP-REQ, cinq ensembles de permissions, page et état ouverts | Compiler le texte C/AL au laboratoire. L’installation actuelle refuse File Import Text et File Export Text avec le code 18023703. |
-| Services | SPRequests publié, OData V4 et WSDL SOAP HTTP 200. Création, lecture, modification, suppression et soumission exécutées par OData | Vérifier les trois identités, la commande et les réceptions. |
-| Connecteur | API privée, Swagger et tests avec réponses simulées | Installer la passerelle, configurer le certificat et les connexions du tenant. |
-| Power Apps | Sept écrans et 47 contrôles en YAML avec Power Fx | Valider dans Studio et exporter le .msapp. La génération locale sans projet Studio complet a échoué. |
-| Power Automate | Trois modèles JSON et vérification de leurs dépendances | Lier les connexions, tester et exporter la solution. |
+| Services | SPRequests publié, OData V4 et WSDL SOAP HTTP 200. Création, lecture, modification, suppression et soumission exécutées par OData | Vérifier trois identités réelles de test. |
+| Connecteur | Connecteur créé dans le tenant. API exercée sur NAV avec authentification Windows intégrée | Installer la passerelle, configurer le certificat et les connexions du tenant. |
+| Power Apps | Sept écrans et 53 contrôles. [Paquet Canvas](powerapps/SmartProcure.msapp) importé puis réexporté à l’identique | Ajouter la connexion NAV dans Studio, contrôler les formules et tester sur mobile. |
+| Power Automate | [Solution](powerautomate/SmartProcureFlows.zip) importée avec les identifiants du tenant. Trois flux présents et arrêtés | Lier les connexions, tester et exporter la solution. |
 | Power BI | Projet PBIP actualisé dans Desktop sur six lignes fictives. Cinq valeurs vérifiées. | L’actualisation connectée à NAV est facultative. |
 
 Le module Microsoft.PowerApps.PowerShell confirme un environnement par défaut et les autorisations de création d’applications, de flux, de connecteurs personnalisés et de passerelles. La restriction concerne la création d’un nouvel environnement Developer. Il reste à vérifier la licence effective du connecteur NAV et la connexion à la passerelle. Le circuit complet et la vidéo restent à réaliser après la recette multi-utilisateur.
@@ -39,7 +39,7 @@ flowchart LR
  P -. option .-> BI
 ```
 
-Les flèches décrivent la conception. La recette locale a atteint NAV par OData depuis PowerShell. Voir le [cahier des charges, diagramme d’activité et modèle UML](docs/conception.md).
+Les flèches décrivent la conception. La recette a atteint NAV par OData depuis PowerShell et le client de test Python. Les connexions du service cloud restent à établir. Voir le [cahier des charges, diagramme d’activité et modèle UML](docs/conception.md).
 
 ## Démonstration locale déjà disponible
 
@@ -57,7 +57,7 @@ Ajouter -WriteDraft pour créer, modifier puis supprimer un brouillon de contrô
 
 1. [NAV](nav/README.md) — choisir C/AL ou extension NAV 2018, configurer la série, publier la page et affecter les autorisations.
 2. [API et passerelle](bridge/README.md) — associer les identités de test, configurer le proxy HTTPS et importer le Swagger.
-3. [Power Apps](powerapps/README.md) — créer les écrans, coller les contrôles, vérifier les expressions et publier.
+3. [Power Apps](powerapps/README.md) — ouvrir le paquet, ajouter le connecteur, vérifier les expressions et publier après recette.
 4. [Power Automate](powerautomate/README.md) — lier les trois flux au connecteur, à Approvals, SharePoint et Outlook.
 5. [Power BI](powerbi/README.md) — vérifier les mesures sur le CSV avant toute connexion à NAV.
 
@@ -72,7 +72,7 @@ Ces noms illustrent les rôles. Le poste local utilise son unique utilisateur NA
 
 ## Vérification et preuves
 
-Avec Python 3.10+, installer bridge/requirements.txt et PyYAML puis lancer `python -m unittest discover -s tests -p "*.py"`. Les 14 tests Python incluent 144 combinaisons rôle, état initial et cible. Les [cas de recette](docs/guide.md) précisent les vérifications fonctionnelles restantes.
+Avec Python 3.10+, installer bridge/requirements.txt et PyYAML puis lancer `python -m unittest discover -s tests -p "*.py"`. Les 16 tests Python incluent 144 combinaisons rôle, état initial et cible. Les [cas de recette](docs/guide.md) précisent les vérifications fonctionnelles restantes.
 
 **Page 50100 ouverte avant la première saisie**
 
@@ -81,6 +81,12 @@ Avec Python 3.10+, installer bridge/requirements.txt et PyYAML puis lancer `pyth
 **État 50100 exécuté après soumission**
 
 ![Résultat de l’état dans NAV](docs/report.png)
+
+**Commande NAV 106024 et réceptions 107037 et 107038 dans SP QA**
+
+Le scénario automatisé a vérifié le refus, la création de commande, le blocage après une unité et la clôture après la seconde. Les profils sont simulés sous une seule identité dans une société isolée. Consulter les [résultats et procédures de test](tests/README.md).
+
+![Deux réceptions standard dans NAV](docs/reception.png)
 
 **Power BI Desktop sur le jeu autonome de six demandes**
 
@@ -91,3 +97,4 @@ Avec Python 3.10+, installer bridge/requirements.txt et PyYAML puis lancer `pyth
 [Contrôles Canvas et vue code](https://learn.microsoft.com/en-us/power-apps/maker/canvas-apps/code-view) · [Connecteurs personnalisés](https://learn.microsoft.com/en-gb/connectors/custom-connectors/faq) · [Liste des environnements accessibles](https://learn.microsoft.com/en-us/rest/api/power-platform/environmentmanagement/environments/list-environments-for-user)
 
 Le dépôt personnel est provisoire dans l’attente de l’invitation ERP-IGL5. Les sources ne contiennent ni compte réel de démonstration ni mot de passe.
+
