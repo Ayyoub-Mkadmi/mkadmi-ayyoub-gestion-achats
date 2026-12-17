@@ -43,3 +43,24 @@ Le service journalise en sortie standard la date UTC, le nom de l’opération, 
 - nav_authentication indique que la requête a atteint NAV et que le serveur a renvoyé 401. Cela ne distingue pas un problème de mot de passe d’une incompatibilité de négociation NTLM.
 
 Le statut Connected valide la présence de la connexion Power Apps. Le contrôle de bout en bout exige un appel Browse réussi. Ne jamais transmettre les en-têtes complets ni le contenu de la connexion.
+
+## Démonstration employé avec la session Windows
+
+Cette option est réservée à un poste individuel de laboratoire. La session Windows doit déjà lire ses demandes dans CRONUS UK Ltd. et correspondre au profil Employee. Toute personne utilisant cette connexion peut consulter les demandes de cet employé, créer, modifier, supprimer et soumettre ses brouillons. Ne pas partager la connexion ni la réutiliser pour les flux de supervision.
+
+Depuis la racine du dépôt, après installation des dépendances, lancer dans une nouvelle console Windows PowerShell.
+
+~~~powershell
+powershell.exe -NoProfile -STA -ExecutionPolicy Bypass -File .\bridge\Start-EmployeeDemo.ps1
+~~~
+
+Le lanceur redémarre le pont local identifié par son fichier de processus. Fermer au préalable tout pont lancé manuellement. Le lanceur vérifie le rôle et les propriétaires des lignes retournées par Browse. Une fenêtre permet ensuite de copier le mot de passe aléatoire. Le pont conserve uniquement son empreinte en mémoire et utilise la session Windows pour accéder à NAV. Aucun compte Windows ou NAV supplémentaire n’est créé.
+
+Dans Power Apps, créer une connexion SmartProcure avec Basic, le nom SP-DEMO et le mot de passe temporaire. Sélectionner la passerelle locale, vider le presse-papiers après collage et tester Browse avec cette connexion. Vérifier le code 200, le rôle Employee et les demandes affichées avant de connecter le canevas. Le diagnostic demo_denied indique un accès temporaire absent, expiré ou incorrect.
+
+Fermer la fenêtre laisse le pont actif. Après deux heures, relancer le script puis actualiser les identifiants dans Power Apps ou créer une nouvelle connexion. Pour révoquer immédiatement l’accès en arrêtant le pont, exécuter la première commande ci-dessous. La seconde relance le service normal sans accès temporaire.
+
+~~~powershell
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\bridge\Start-EmployeeDemo.ps1 -StopOnly
+.\bridge\Start-Demo.ps1
+~~~

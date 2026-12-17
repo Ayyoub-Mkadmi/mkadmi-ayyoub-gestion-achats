@@ -1,5 +1,5 @@
 ﻿"""Internal gateway. Credentials are passed only to the fixed NAV endpoint."""
-import json, os, re
+import json, os, re, hashlib, hmac, time, subprocess
 from urllib.parse import urlsplit
 from datetime import datetime, timezone
 import requests
@@ -14,6 +14,17 @@ PATHS = {('Employee','Draft'):{'Draft','PendingApproval'},
          ('Manager','PendingApproval'):{'Approved','Rejected'},
          ('Buyer','Approved'):{'Ordered'}, ('Buyer','Ordered'):{'Completed'}}
 
+def configure_employee_demo():
+    digest=os.environ.pop('SP_DEMO_DIGEST','')
+    if not digest:
+        return
+    account=subprocess.check_output(['whoami'],text=True).strip().upper()
+    expected="http://localhost:7048/DynamicsNAV110/ODataV4/Company('CRONUS%20UK%20Ltd.')/SPRequests"
+    if (app.config['NAV']!=expected or not re.fullmatch('[a-f0-9]{64}',digest)
+            or app.config['PEOPLE'].get(account,[None])[0]!='Employee'):
+        raise SystemExit('Demo requires the current employee and local CRONUS.')
+    app.config['DEMO']=(account,digest,time.monotonic()+7200)
+
 @app.before_request
 def identify():
     a=request.authorization
@@ -23,6 +34,18 @@ def identify():
         abort(401)
     g.login=a.username.upper()
     g.people=app.config['PEOPLE']
+    if g.login=='SP-DEMO':
+        demo=app.config.get('DEMO')
+        if (not demo or time.monotonic()>=demo[2] or
+                not hmac.compare_digest(hashlib.sha256(a.password.encode()).hexdigest(),demo[1])):
+            g.auth_issue='demo_denied'
+            abort(401)
+        g.login=demo[0]
+        if g.people.get(g.login,[None])[0]!='Employee':
+            abort(403)
+        g.role='Employee'
+        g.auth=HttpNtlmAuth(None,None)
+        return
     if g.login not in g.people:
         abort(403)
     g.role=g.people[g.login][0]
@@ -122,4 +145,5 @@ if __name__=='__main__':
         raise SystemExit('HTTPS required for remote NAV')
     with open(os.environ['SP_ACTORS'],encoding='utf-8-sig') as f:
         app.config.update(PEOPLE=json.load(f),NAV=endpoint,LOG_RESULTS=True)
+    configure_employee_demo()
     serve(app,host='127.0.0.1',port=5081)
